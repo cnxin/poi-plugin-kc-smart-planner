@@ -1,0 +1,47 @@
+{
+  "name": "poi-plugin-kc-smart-planner",
+  "version": "1.8.0",
+  "description": "舰队Collection 一队多吃规划（出击/工厂拆装/演习）+ 在线任务同步 + 通用限时活动道具账本与常驻提醒 + 战果工作台 + 明石工坊383项 + 制空模拟器双向联动 + EO勋章 + 大奖雷达 + 安全断舍离（纯只读安全插件）",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/verify_all.js"
+  },
+  "files": [
+    "index.js",
+    "core",
+    "ui",
+    "demo",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cnxin/poi-plugin-kc-smart-planner.git"
+  },
+  "homepage": "https://github.com/cnxin/poi-plugin-kc-smart-planner#readme",
+  "bugs": {
+    "url": "https://github.com/cnxin/poi-plugin-kc-smart-planner/issues"
+  },
+  "keywords": [
+    "poi-plugin",
+    "kancolle",
+    "quest-planner",
+    "quest-sync",
+    "senka",
+    "akashi",
+    "loadout",
+    "locator"
+  ],
+  "author": "cnxin",
+  "license": "MIT",
+  "poiPlugin": {
+    "id": "poi-plugin-kc-smart-planner",
+    "title": "任务统筹 & 定位",
+    "name": "任务统筹 & 定位",
+    "description": "周期多吃（出击/工厂/演习） / 在线任务同步 / 限时活动账本与提醒 / 战果计算与简报 / 明石工坊383项 / 模拟器双向导码 / EO勋章 / 大奖雷达 / 安全断舍离",
+    "icon": "fa/compass",
+    "priority": 8,
+    "windowMode": false
+  }
+}

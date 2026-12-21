@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poi 上下分屏（底部 300~360px 矮横栏）方案 A / B 实机视觉对比</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #080e16;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+    }
+    .ctrl-box {
+      background: #111b28;
+      border: 1px solid #263a52;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-grp {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid #2e4562;
+      background: #152334;
+      color: #c9d1d9;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: #58a6ff; color: #fff; }
+    .btn.active {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+      font-weight: 700;
+    }
+    .btn.saury-on {
+      background: #196c5a;
+      border-color: #3fb950;
+      color: #fff;
+    }
+    .poi-frame {
+      max-width: 1020px;
+      margin: 0 auto;
+      border: 2px solid #2d425a;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #0b121b;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    }
+    .poi-winbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #141d29;
+      border-bottom: 1px solid #223042;
+      font-size: 12px;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .game-box {
+      height: 205px;
+      background: radial-gradient(circle at 30% 35%, #1a3552 0%, #0d1d30 70%, #091320 100%);
+      border-bottom: 1px solid #283c54;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .game-slot {
+      border-radius: 5px;
+      padding: 6px 9px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #386898;
+      background: rgba(24,48,72,0.82);
+    }
+    .poi-tabs {
+      height: 28px;
+      background: #162231;
+      border-bottom: 1px solid #283c54;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .poi-tab-active {
+      background: #0d1520;
+      color: #f0c674;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-top: 2px solid #f0c674;
+      border-radius: 4px 4px 0 0;
+    }
+    .poi-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .poi-scroll::-webkit-scrollbar-track { background: rgba(10, 18, 28, 0.4); }
+    .poi-scroll::-webkit-scrollbar-thumb { background: rgba(88, 166, 255, 0.35); border-radius: 999px; }
+    .micro-top {
+      height: 34px;
+      background: #132030;
+      border-bottom: 1px solid #253952;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .compare-notes {
+      max-width: 1020px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .note-card {
+      background: #111b28;
+      border: 1px solid #263a52;
+      border-radius: 9px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="ctrl-box">
+      <div class="row">
+        <div class="btn-grp">
+          <button class="btn layout-btn" data-layout="A">✨ 方案 A：三栏同屏联动（左选图列 + 中置顶 Diff + 右手风琴6舰）</button>
+          <button class="btn layout-btn" data-layout="B">🚀 方案 B：顶栏下拉切图 + 全宽对开看板（左宽屏 Diff + 右 3×2 六宫格）</button>
+          <button class="btn layout-btn" data-layout="OLD">⚠️ 对照：未改造前（原一整页塞进 330px 矮栏的痛点）</button>
+        </div>
+        <div class="btn-grp">
+          <span style="color:#8b949e;font-size:12px;">底部横栏高度：</span>
+          <input id="height-slider" type="range" min="280" max="380" value="330" style="width:95px;" />
+          <strong id="height-readout" style="color:#f0c674;font-family:monospace;">330px</strong>
+          <button id="toggle-game-btn" class="btn">隐藏上方游戏参照框</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;padding-top:8px;border-top:1px solid #1e3046;">
+        <div class="btn-grp">
+          <span style="color:#8b949e;font-size:12px;">切换测试场景：</span>
+          <button class="btn scene-btn" data-scene="planner">🎯 日常/周常一队多吃统筹</button>
+          <button class="btn scene-btn" data-scene="saury">🐟 秋刀鱼打捞（含 3 子页切换）</button>
+        </div>
+        <div id="layout-summary" style="font-size:12px;color:#79c0ff;"></div>
+      </div>
+    </div>
+
+    <div class="poi-frame">
+      <div class="poi-winbar">
+        <div>
+          <span class="dot" style="background:#ff5f56;"></span>
+          <span class="dot" style="background:#ffbd2e;"></span>
+          <span class="dot" style="background:#27c93f;"></span>
+          <strong style="color:#9da7b3;margin-left:6px;">poi v11.0.0 — 上下分屏实机视口 1:1 模拟（宽 1020px）</strong>
+        </div>
+        <span id="viewport-badge" style="color:#79c0ff;font-family:monospace;">下半屏插件高度：330px</span>
+      </div>
+
+      <div id="mock-game-canvas" class="game-box">
+        <div class="row" style="font-size:12px;">
+          <div>
+            <span class="pill" style="background:#d29922;color:#0d1520;font-weight:800;">編成 / 改装画面</span>
+            <strong style="margin-left:6px;">第一主力艦隊（上方游戏区操作，视线往下扫一眼即看换装步骤）</strong>
+          </div>
+          <span style="font-family:monospace;color:#9da7b3;">⛽ 284,510 | 💣 279,120 | 🔩 299,800 | ✈️ 265,400 | <strong style="color:#56d364;">★ 148</strong></span>
+        </div>
+        <div id="game-fleet-preview" class="game-grid"></div>
+        <div class="row" style="font-size:12px;color:#8b949e;">
+          <span>💡 点击下方步骤右侧「✓ 模拟完成」，可实时体验步骤自动消除与上方游戏舰队同步就绪效果</span>
+          <span id="game-sortie-btn" class="pill" style="background:#2b3a4a;color:#8b949e;padding:4px 12px;">准备中</span>
+        </div>
+      </div>
+
+      <div class="poi-tabs">
+        <span style="padding:0 8px;">⚓ 综合</span>
+        <span style="padding:0 8px;">📖 航海日志</span>
+        <span style="padding:0 8px;">🔮 未卜先知</span>
+        <span class="poi-tab-active">🧭 任务统筹 & 极速换装</span>
+      </div>
+
+      <div id="poi-plugin-dock" style="height:330px;background:#0d1520;overflow:hidden;"></div>
+    </div>
+
+    <div class="compare-notes">
+      <div class="note-card">
+        <strong style="color:#f0c674;">✨ 方案 A（左选图列 + 中 Diff 步骤 + 右手风琴 6 舰）：</strong>
+        <div style="color:#9da7b3;margin-top:4px;">把宽扁的底部横栏横切为三列独立滚动区：左边随时浏览前 7~8 个推荐批次一键切图；中间置顶显示换船/换装步骤；右边 6 艘船折成 6 行紧凑条（一屏全放下，点哪艘展开哪艘装备）。</div>
+      </div>
+      <div class="note-card">
+        <strong style="color:#58a6ff;">🚀 方案 B（顶栏下拉切图 + 左宽屏 Diff + 右 3×2 六宫格）：</strong>
+        <div style="color:#9da7b3;margin-top:4px;">把选图列表浓缩进顶部下拉选框，横向宽度 100% 给当前海图：左半屏宽幅展示 Diff 换装步骤（字大不折行），右半屏用 2列×3行六宫格一眼看全 6 艘船的位置与全部装备槽，无需点击展开。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BATCHES = {
+        planner: [
+          {
+            id: '2-2', map: '2-2', shortTitle: '巴士海峡水母七吃队',
+            fullTitle: '2-2 巴士海峡 · 高速水母最短1战七吃队',
+            stack: '一队 7 吃', reward: '★螺丝+4', air: '制空 184≥81 ✓', formation: '全程单纵阵',
+            unhooked: ['[Bw4] ろ号作战', '[Bq11] 南西警备'],
+            routeTip: '全高速 1轻母+1水母+1轻巡+3驱逐，C-E-K 道中1战进Boss必刷2补给舰。',
+            steps: [
+              { id: 's1', badge: '列表选船', color: '#1f6feb', text: '点 #3【変更】→ [Lv顺] 第 2 页 第 4 行 选「由良改二 (Lv.98)」', sub: '替换当前 #3 矢矧改二乙' },
+              { id: 's2', badge: '跨舰直扒', color: '#b87f14', text: '「瑞凤改二」第 1 格：勾【他艦娘装備中】→ 选「翔鹤改二甲」的天山村田 >>', sub: '对齐最大搭载格 [21] 强化开幕' },
+              { id: 's3', badge: '空闲仓库', color: '#1f6feb', text: '「日进甲」第 3 格：切【鱼雷/甲标的】第 1 页 第 2 行 → 装「甲标的 丙型」', sub: '补齐开幕雷击' }
+            ],
+            ships: [
+              { pos: 1, name: '瑞凤改二', lv: 99, loc: '第1舰队#1 ✓', inF1: true, eqs: ['天山村田>>(跨舰)', '彗星江草>> ✓', '紫电改四★6 ✓', '紫电改四★6 ✓'] },
+              { pos: 2, name: '日进甲', lv: 99, loc: '第1舰队#2 ✓', inF1: true, eqs: ['瑞云改二★4 ✓', '瑞云改二★4 ✓', '甲标的丙(仓1#2)', '[孔]Bofors ✓'] },
+              { pos: 3, name: '由良改二', lv: 98, loc: 'Lv顺 2页#4', inF1: false, eqs: ['强风改★7 ✓', '强风改★7 ✓', '甲标的丙 ✓', '[孔]8cm高角 ✓'] },
+              { pos: 4, name: '秋月改', lv: 99, loc: '第1舰队#4 ✓', inF1: true, eqs: ['10cm高射★max ✓', '10cm高射★max ✓', '13号电探改★max ✓'] },
+              { pos: 5, name: '夕立改二', lv: 99, loc: '第1舰队#5 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '22号改四★8 ✓', '[孔]水雷见张 ✓'] },
+              { pos: 6, name: '绫波改二', lv: 99, loc: '第1舰队#6 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '33号电探★4 ✓', '[孔]水雷见张 ✓'] }
+            ]
+          },
+          {
+            id: '1-5', map: '1-5', shortTitle: '镇守府4船满先制反潜',
+            fullTitle: '1-5 镇守府正面海域 · 4船满先制反潜护卫队',
+            stack: '一队 5 吃', reward: '★螺丝+3 / 勋章', air: '无制空要求', formation: '全程单横阵(限4船!)',
+            unhooked: ['[Bm1] 海上护卫强化月间'],
+            routeTip: '严格 ≤ 4 艘海防/驱逐固定最短进Boss，#5/#6号位必须卸空否则必沟！',
+            steps: [
+              { id: 'p1', badge: '🚨 防沟必卸', color: '#d93829', text: '卸下第 1 舰队 #6「绫波改二」与 #5「夕立改二」（点【はずす】）', sub: '1-5 超过 4 艘船进图 100% 偏航沟外海！' },
+              { id: 'p2', badge: '列表选船', color: '#1f6feb', text: '#1~#4 依次换为「对马改 / 择捉改 / 占守改 / 朝潮改二丁」', sub: '海防Tab 1页#1~#3 及 驱逐Tab 1页#8（装备已在身免拆装）' }
+            ],
+            ships: [
+              { pos: 1, name: '对马改', lv: 86, loc: '海防Tab 1页#1', inF1: false, eqs: ['四式水听★6 ✓', '三式投射机★6 ✓', '二式爆雷★4 ✓'] },
+              { pos: 2, name: '择捉改', lv: 84, loc: '海防Tab 1页#2', inF1: false, eqs: ['四式水听★6 ✓', '三式投射机★6 ✓', '二式爆雷★4 ✓'] },
+              { pos: 3, name: '占守改', lv: 83, loc: '海防Tab 1页#3', inF1: false, eqs: ['三式探信仪★6 ✓', '三式投射机★6 ✓', '二式爆雷★4 ✓'] },
+              { pos: 4, name: '朝潮改二丁', lv: 98, loc: '驱逐Tab 1页#8', inF1: false, eqs: ['四式水听★6 ✓', '三式投射机★6 ✓', '二式爆雷★4 ✓'] }
+            ]
+          },
+          {
+            id: '2-1', map: '2-1', shortTitle: '南西高速水母空母六吃',
+            fullTitle: '2-1 南西诸岛近海 · 高速水母空母道中1战六吃队',
+            stack: '一队 6 吃', reward: '★螺丝+2', air: '制空 172≥162 ✓', formation: '全程单纵阵',
+            unhooked: [],
+            routeTip: '1高速轻母 + 1高速水母 + 4驱逐，C-E-D-H 仅打1战进Boss。',
+            steps: [
+              { id: 'q1', badge: '列表选船', color: '#1f6feb', text: '点 #3【変更】→ [Lv顺] 第 2 页 第 6 行 选「霞改二 (Lv.98)」', sub: '凑齐 4 驱逐最短带路' },
+              { id: 'q2', badge: '跨舰直扒', color: '#b87f14', text: '「日进甲」第 1 格：勾【他艦娘装備中】→ 选「最上改二特」的二式水战改★max', sub: '补足 162 空优线' }
+            ],
+            ships: [
+              { pos: 1, name: '瑞凤改二', lv: 99, loc: '第1舰队#1 ✓', inF1: true, eqs: ['彗星江草>> ✓', '紫电改四★6 ✓', '紫电改四★6 ✓', '烈风改二>>'] },
+              { pos: 2, name: '日进甲', lv: 99, loc: '第1舰队#2 ✓', inF1: true, eqs: ['二式水战改★max', '瑞云改二★4 ✓', '甲标的丙'] },
+              { pos: 3, name: '霞改二', lv: 98, loc: 'Lv顺 2页#6', inF1: false, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '33号电探★4 ✓'] },
+              { pos: 4, name: '秋月改', lv: 99, loc: '第1舰队#4 ✓', inF1: true, eqs: ['10cm高射★max ✓', '10cm高射★max ✓', '13号电探改★max ✓'] },
+              { pos: 5, name: '夕立改二', lv: 99, loc: '第1舰队#5 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '22号改四★8 ✓'] },
+              { pos: 6, name: '绫波改二', lv: 99, loc: '第1舰队#6 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '33号电探★4 ✓'] }
+            ]
+          }
+        ],
+        saury: [
+          {
+            id: 'S_6-5', map: '6-5下路', shortTitle: 'F-I-J 三点捞完撤退流',
+            fullTitle: '6-5 下路三点捞完撤退流（★S级渔船团 零爆雷护渔）',
+            stack: '🐟 3点连判', reward: '🔦1 📡4 🔭4 ✈️3', air: '制空 158≥140 ✓', formation: 'J夜战后点【撤退】',
+            unhooked: [],
+            routeTip: '走下路 B-F-I-J 连捞三点后主动撤退回港，零铝耗不进Boss！严禁带爆雷或四式水听。',
+            steps: [
+              { id: 'f1', badge: '列表选船', color: '#1f6feb', text: '#1 换「伊势改二 (战舰Tab 1页#3)」、#2 换「最上改二特 (重巡Tab 1页#2)」', sub: '旗舰背 96式150cm大型探照灯 吸引鱼群' },
+              { id: 'f2', badge: '💣 护渔必卸', color: '#d93829', text: '「朝潮改二丁」：卸下四式水听与爆雷，换 3 个「三式水中探信仪★6」', sub: '四式水听0加成，爆雷会炸毁渔场！三式探信仪在 [声呐] 1页#1~#3' },
+              { id: 'f3', badge: '空闲仓库', color: '#1f6feb', text: '「伊势改二」第4格装「96式150cm探照灯★4」，驱逐孔装「水雷见张员」', sub: '凑齐 光源+主动声呐+见张+瑞云 四维满倍率' }
+            ],
+            ships: [
+              { pos: 1, name: '伊势改二', lv: 110, loc: '战舰Tab 1页#3', inF1: false, eqs: ['41cm改二★8', '41cm改二★8', '烈风改二>>', '🔦96式150cm大灯★4'] },
+              { pos: 2, name: '最上改二特', lv: 99, loc: '重巡Tab 1页#2', inF1: false, eqs: ['20.3(3号)★9 ✓', '二式水战改★max ✓', '✈️瑞云改二★4 ✓', '✈️夜侦★6'] },
+              { pos: 3, name: '矢矧改二乙', lv: 118, loc: '第1舰队#3 ✓', inF1: true, eqs: ['20.3(3号)★9 ✓', '✈️水侦11乙>>', '甲标的丙 ✓', '[孔]🔭水雷见张'] },
+              { pos: 4, name: '朝潮改二丁', lv: 98, loc: '驱逐Tab 1页#8', inF1: false, eqs: ['📡三式探信改★6', '📡三式探信改★6', '📡三式探信★6', '[孔]🔭水雷见张'] },
+              { pos: 5, name: '秋月改', lv: 99, loc: '第1舰队#4 ✓', inF1: true, eqs: ['10cm高射★max ✓', '10cm高射★max ✓', '📡三式探信★6', '[孔]🔭水雷见张'] },
+              { pos: 6, name: '绫波改二', lv: 99, loc: '第1舰队#6 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '12.7C改二★max ✓', '🔭水雷见张★4 ✓'] }
+            ]
+          },
+          {
+            id: 'S_1-4', map: '1-4主力', shortTitle: '南西四点低耗主力渔场',
+            fullTitle: '1-4 南西防卫线 · 剑鱼+探照灯+三式探信仪低耗主力队',
+            stack: '🐟 四点连判', reward: '🔦2 📡4 🔭3 ✈️3', air: '制空 88≥60 ✓', formation: '全程单纵阵',
+            unhooked: [],
+            routeTip: '全提督第一捞鱼主力图，道中+Boss四点连判，捞3~4条后切 3-3 / 6-5 轮换休渔。',
+            steps: [
+              { id: 'a1', badge: '空闲仓库', color: '#1f6feb', text: '「瑞凤改二」第1、3格换上复叶机「Swordfish Mk.III(熟练)>>」', sub: '空闲仓库 [舰战/舰攻] 1页#1~#2' },
+              { id: 'a2', badge: '空闲仓库', color: '#1f6feb', text: '「日进甲」第3格装「探照灯★max」，驱逐换装「三式水中探信仪」', sub: '零爆雷纯净护渔' }
+            ],
+            ships: [
+              { pos: 1, name: '瑞凤改二', lv: 99, loc: '第1舰队#1 ✓', inF1: true, eqs: ['✈️Swordfish III>>', '紫电改四★6 ✓', '✈️Swordfish III>>', '彩云>>'] },
+              { pos: 2, name: '日进甲', lv: 99, loc: '第1舰队#2 ✓', inF1: true, eqs: ['✈️瑞云改二★4 ✓', '甲标的丙', '🔦探照灯★max'] },
+              { pos: 3, name: '矢矧改二乙', lv: 118, loc: '第1舰队#3 ✓', inF1: true, eqs: ['20.3(3号)★9 ✓', '✈️水侦11乙>>', '📡三式探信★6'] },
+              { pos: 4, name: '秋月改', lv: 99, loc: '第1舰队#4 ✓', inF1: true, eqs: ['10cm高射★max ✓', '10cm高射★max ✓', '📡三式探信★6'] },
+              { pos: 5, name: '夕立改二', lv: 99, loc: '第1舰队#5 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '📡三式探信★6', '🔭水雷见张★4 ✓'] },
+              { pos: 6, name: '绫波改二', lv: 99, loc: '第1舰队#6 ✓', inF1: true, eqs: ['12.7C改二★max ✓', '📡三式探信★6', '🔦探照灯★max'] }
+            ]
+          }
+        ]
+      };
+
+      var state = {
+        layout: 'A', scene: 'planner', saurySubTab: 'hunt',
+        dockHeight: 330, showGame: true, selectedIdx: 0,
+        expandedPos: 1, doneIds: {}, questsCleared: false
+      };
+
+      function curBatch() {
+        var arr = BATCHES[state.scene];
+        return arr[Math.min(state.selectedIdx, arr.length - 1)];
+      }
+
+      function renderTopBar() {
+        var hasDone = Object.keys(state.doneIds).length > 0;
+        return '<div class="micro-top">' +
+          '<div class="btn-grp">' +
+            '<button data-nav="planner" class="btn ' + (state.scene === 'planner' ? 'active' : '') + '" style="padding:2px 8px;">🎯 多吃统筹(28)</button>' +
+            '<button data-nav="saury" class="btn ' + (state.scene === 'saury' ? 'saury-on' : '') + '" style="padding:2px 8px;">🐟 秋刀鱼(5)</button>' +
+            '<span style="color:#8b949e;padding:0 6px;">📚 作业库(22)</span>' +
+            '<span style="color:#8b949e;padding:0 6px;">📋 任务(74)</span>' +
+            '<span style="color:#8b949e;padding:0 6px;">🔍 搜仓</span>' +
+          '</div>' +
+          '<div class="btn-grp">' +
+            (hasDone ? '<button id="rst-btn" class="btn" style="padding:2px 7px;color:#79c0ff;">↺ 还原步骤</button>' : '') +
+            '<span class="pill" style="background:rgba(210,153,34,0.18);color:#f2cc60;border:1px solid rgba(210,153,34,0.4);">📌 待勾枢纽:2</span>' +
+            '<span class="pill" style="background:#0e1723;border:1px solid #2a3f5a;color:#9da7b3;">📍 Lv顺 ▾</span>' +
+            '<span class="pill" style="background:rgba(46,160,67,0.18);color:#56d364;">🟢 Poi实时</span>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderSauryExtra(h) {
+        if (state.saurySubTab === 'gear') {
+          return '<div class="poi-scroll" style="height:' + h + 'px;overflow-y:auto;padding:10px;">' +
+            '<div class="row" style="margin-bottom:8px;">' +
+              '<div class="btn-grp">' +
+                '<button data-sub="hunt" class="btn" style="padding:3px 9px;">⚡ 1. 选渔场 & 极速换装</button>' +
+                '<button data-sub="gear" class="btn saury-on" style="padding:3px 9px;">🎒 2. 母港有效渔具盘点</button>' +
+                '<button data-sub="cook" class="btn" style="padding:3px 9px;">🍱 3. 料理换螺丝 & 铁律</button>' +
+              '</div>' +
+              '<span style="color:#f2cc60;font-size:12px;">⚠️ 已自动过滤 5 件无效「四式水听（对捞鱼 0 加成）」</span>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:12px;">' +
+              '<div class="note-card"><strong style="color:#7ee787;">🔦 强光源 (3件)</strong><div>96式150cm大灯★4 [杂项1页#4]<br/>探照灯★max ×2 [杂项1页#2~3]</div></div>' +
+              '<div class="note-card"><strong style="color:#7ee787;">📡 主动探信仪 (6件)</strong><div>三式探信改★6 ×2 [声呐1页#1~2]<br/>三式探信★6 ×4 [占守改 / 仓库]</div></div>' +
+              '<div class="note-card"><strong style="color:#7ee787;">🔭 熟练见张员 (4件)</strong><div>水雷见张★4 ×4 [穿在夕立/绫波/长波/霞 打孔格]</div></div>' +
+              '<div class="note-card"><strong style="color:#7ee787;">✈️ 探鱼航空机 (9件)</strong><div>Swordfish III>> ×2 [舰攻1页]<br/>瑞云改二★4 ×4 / 水侦11乙 ×3</div></div>' +
+            '</div>' +
+          '</div>';
+        }
+        return '<div class="poi-scroll" style="height:' + h + 'px;overflow-y:auto;padding:10px;">' +
+          '<div class="row" style="margin-bottom:8px;">' +
+            '<div class="btn-grp">' +
+              '<button data-sub="hunt" class="btn" style="padding:3px 9px;">⚡ 1. 选渔场 & 极速换装</button>' +
+              '<button data-sub="gear" class="btn" style="padding:3px 9px;">🎒 2. 母港有效渔具盘点</button>' +
+              '<button data-sub="cook" class="btn saury-on" style="padding:3px 9px;">🍱 3. 料理换螺丝 & 铁律</button>' +
+            '</div>' +
+            '<button id="q-toggle" class="btn" style="border-color:#f85149;color:' + (state.questsCleared ? '#56d364' : '#ff7b72') + ';">' +
+              (state.questsCleared ? '✅ 状态：任务已全清（显示换螺丝方案）' : '🔒 状态：任务未清完（防提前吃鱼清零！点击切换）') +
+            '</button>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;">' +
+            '<div class="note-card"><strong style="color:#f0c674;">🍱 背包现存：16 条</strong><div>' + (state.questsCleared ? '最优转化：<strong style="color:#56d364;">蒲烧×1(留罐头) + 盐烧×1(★螺丝+1) + 刺身×1</strong>' : '距【18条中段任务】差 2 条，全部任务领奖前严禁做料理！') + '</div></div>' +
+            '<div class="note-card"><strong style="color:#f2cc60;">📡 真伪水听铁律</strong><div>仅三式探信仪/ASDIC有效；四式与九三式水听 = 0 加成！</div></div>' +
+            '<div class="note-card"><strong style="color:#ff7b72;">💣 禁爆雷 & 四图轮换</strong><div>爆雷会炸毁渔场；按 1-4 → 3-3 → 6-5下路撤退 → 1-5 轮换休渔。</div></div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderA(h) {
+        if (state.scene === 'saury' && state.saurySubTab !== 'hunt') return renderSauryExtra(h);
+        var list = BATCHES[state.scene];
+        var b = curBatch();
+        var pending = b.steps.filter(function (s) { return !state.doneIds[s.id]; });
+
+        return '<div style="display:grid;grid-template-columns:230px 1fr 280px;height:' + h + 'px;">' +
+          '<div class="poi-scroll" style="overflow-y:auto;padding:8px;border-right:1px solid #22344a;background:#0f1926;">' +
+            (state.scene === 'saury'
+              ? '<div class="btn-grp" style="margin-bottom:6px;"><button data-sub="hunt" class="btn saury-on" style="flex:1;padding:3px;">⚡捞鱼</button><button data-sub="gear" class="btn" style="flex:1;padding:3px;">🎒渔具</button><button data-sub="cook" class="btn" style="flex:1;padding:3px;">🍱料理</button></div>'
+              : '<div style="font-size:11.5px;color:#8b949e;margin-bottom:6px;">按多吃收益排序 (日/周/月/季)</div>') +
+            list.map(function (item, i) {
+              var on = i === state.selectedIdx;
+              return '<div data-bidx="' + i + '" style="cursor:pointer;padding:7px 8px;border-radius:6px;margin-bottom:6px;border:1px solid ' + (on ? '#f0c674' : '#22354c') + ';background:' + (on ? '#1a2b42' : '#132030') + ';font-size:12px;">' +
+                '<div class="row"><strong style="color:#79c0ff;">[' + item.map + ']</strong><span style="color:#f0c674;font-weight:700;">' + item.stack + '</span></div>' +
+                '<div class="truncate" style="font-weight:700;margin-top:2px;">' + item.shortTitle + '</div>' +
+                '<div style="color:#8b949e;font-size:11px;">' + item.reward + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+
+          '<div class="poi-scroll" style="overflow-y:auto;padding:9px 11px;border-right:1px solid #22344a;">' +
+            '<div class="row" style="padding-bottom:6px;border-bottom:1px solid #22344a;margin-bottom:7px;">' +
+              '<strong style="color:#f0c674;">' + b.fullTitle + '</strong>' +
+              '<div class="btn-grp"><span class="pill" style="background:#112233;color:#7ee787;">' + b.air + '</span><span class="pill" style="background:#112233;color:#c9d1d9;">' + b.formation + '</span></div>' +
+            '</div>' +
+            (b.unhooked.length ? '<div style="padding:5px 8px;margin-bottom:7px;border-left:3px solid #d29922;background:rgba(210,153,34,0.15);color:#f2cc60;font-size:12px;font-weight:700;">⚠️ 出击前先点亮任务：' + b.unhooked.join(' 、 ') + '</div>' : '') +
+            '<div style="padding:8px;border-radius:7px;border:1px solid ' + (pending.length === 0 ? '#2ea043' : '#33557d') + ';background:' + (pending.length === 0 ? 'rgba(35,95,55,0.25)' : '#111d2c') + ';">' +
+              '<div style="font-weight:800;font-size:12.5px;color:' + (pending.length === 0 ? '#56d364' : '#79c0ff') + ';margin-bottom:6px;">' +
+                (pending.length === 0 ? '🎉 第 1 舰队已 100% 匹配就绪！直接回上方点【出撃】' : '⚡ 极速换装步骤单（仅剩 ' + pending.length + ' 步，已就位槽自动跳过）') +
+              '</div>' +
+              pending.map(function (st, idx) {
+                return '<div class="row" style="background:#16263a;border:1px solid #294261;border-radius:5px;padding:6px 8px;margin-bottom:5px;font-size:12px;">' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div><span class="pill" style="background:' + st.color + ';color:#fff;margin-right:6px;">' + st.badge + '</span><strong>' + (idx + 1) + '. ' + st.text + '</strong></div>' +
+                    '<div style="color:#8b949e;font-size:11px;margin-top:2px;">' + st.sub + '</div>' +
+                  '</div>' +
+                  '<button data-step="' + st.id + '" class="btn active" style="padding:4px 8px;">✓ 模拟完成</button>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#8b949e;margin-top:6px;">💡 带路提示：' + b.routeTip + '</div>' +
+          '</div>' +
+
+          '<div class="poi-scroll" style="overflow-y:auto;padding:8px;background:#0f1926;">' +
+            '<div style="font-size:11.5px;color:#8b949e;margin-bottom:5px;">推荐阵容 (点击任一舰娘展开配装)</div>' +
+            b.ships.map(function (sh) {
+              var open = state.expandedPos === sh.pos;
+              return '<div data-spos="' + sh.pos + '" style="cursor:pointer;border-radius:5px;margin-bottom:5px;border:1px solid ' + (open ? '#4c8eda' : '#22344b') + ';background:' + (open ? '#17283d' : '#131f2e') + ';font-size:12px;">' +
+                '<div class="row" style="padding:5px 7px;">' +
+                  '<span><strong style="color:#f0c674;">#' + sh.pos + '</strong> <strong>' + sh.name + '</strong> <span style="color:#8b949e;">Lv.' + sh.lv + '</span></span>' +
+                  '<span class="pill" style="background:' + (sh.inF1 ? 'rgba(46,160,67,0.2);color:#7ee787' : 'rgba(56,139,253,0.18);color:#79c0ff') + ';">' + sh.loc + '</span>' +
+                '</div>' +
+                (open ? '<div style="padding:4px 8px 6px;border-top:1px solid #233750;color:#c9d1d9;font-size:11.5px;">' + sh.eqs.map(function (e) { return '<div>• ' + e + '</div>'; }).join('') + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderB(h) {
+        if (state.scene === 'saury' && state.saurySubTab !== 'hunt') return renderSauryExtra(h);
+        var list = BATCHES[state.scene];
+        var b = curBatch();
+        var pending = b.steps.filter(function (s) { return !state.doneIds[s.id]; });
+        var paneH = h - 34;
+
+        return '<div>' +
+          '<div class="row" style="height:34px;padding:0 10px;background:#101b29;border-bottom:1px solid #22344a;font-size:12px;">' +
+            '<div class="btn-grp">' +
+              (state.scene === 'saury'
+                ? '<button data-sub="hunt" class="btn saury-on" style="padding:2px 8px;">⚡渔场换装</button><button data-sub="gear" class="btn" style="padding:2px 8px;">🎒渔具盘点</button><button data-sub="cook" class="btn" style="padding:2px 8px;">🍱料理铁律</button>'
+                : '<strong style="color:#f0c674;">当前出击目标：</strong>') +
+              '<select id="b-select" style="background:#17283d;color:#fff;border:1px solid #3b608c;border-radius:5px;padding:3px 8px;font-weight:700;font-size:12px;">' +
+                list.map(function (item, i) {
+                  return '<option value="' + i + '" ' + (i === state.selectedIdx ? 'selected' : '') + '>[' + item.map + '] ' + item.shortTitle + ' (' + item.stack + ' | ' + item.reward + ')</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<div class="btn-grp">' +
+              (b.unhooked.length ? '<span class="pill" style="background:rgba(210,153,34,0.2);color:#f2cc60;">! 待勾: ' + b.unhooked[0] + '</span>' : '') +
+              '<span class="pill" style="background:#132234;color:#7ee787;">' + b.air + '</span>' +
+              '<span class="pill" style="background:#132234;color:#c9d1d9;">' + b.formation + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;height:' + paneH + 'px;">' +
+            '<div class="poi-scroll" style="overflow-y:auto;padding:9px 11px;border-right:1px solid #22344a;">' +
+              '<div style="font-weight:800;font-size:12.5px;color:' + (pending.length === 0 ? '#56d364' : '#79c0ff') + ';margin-bottom:7px;">' +
+                (pending.length === 0 ? '✅ 第 1 舰队已 100% 就绪！直接回上方点【出撃】' : '⚡ 第 1 舰队宽屏换装步骤（剩 ' + pending.length + ' 步，单行清晰不折行）') +
+              '</div>' +
+              (pending.length === 0
+                ? '<div style="padding:10px;border-radius:7px;border:1px solid #2ea043;background:rgba(46,160,67,0.16);color:#7ee787;font-size:12px;">🎉 编成船只、装备格、制空已全部对齐！<br/><span style="color:#c9d1d9;">带路备忘：' + b.routeTip + '</span></div>'
+                : pending.map(function (st, idx) {
+                    return '<div class="row" style="background:#142336;border:1px solid #294363;border-radius:6px;padding:7px 9px;margin-bottom:6px;font-size:12px;">' +
+                      '<div style="flex:1;min-width:0;">' +
+                        '<div class="truncate"><span class="pill" style="background:' + st.color + ';color:#fff;margin-right:6px;">' + st.badge + '</span><strong>' + (idx + 1) + '. ' + st.text + '</strong></div>' +
+                        '<div class="truncate" style="color:#8b949e;font-size:11px;margin-top:2px;">' + st.sub + '</div>' +
+                      '</div>' +
+                      '<button data-step="' + st.id + '" class="btn active" style="padding:4px 8px;">✓ 模拟完成</button>' +
+                    '</div>';
+                  }).join('')) +
+            '</div>' +
+
+            '<div class="poi-scroll" style="overflow-y:auto;padding:8px;background:#0f1824;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;">' +
+              b.ships.map(function (sh) {
+                return '<div style="background:#142132;border:1px solid #233750;border-radius:6px;padding:6px 8px;font-size:12px;">' +
+                  '<div class="row" style="border-bottom:1px solid #1f3147;padding-bottom:4px;margin-bottom:4px;">' +
+                    '<span><strong style="color:#f0c674;">#' + sh.pos + '</strong> <strong>' + sh.name + '</strong></span>' +
+                    '<span class="pill" style="background:' + (sh.inF1 ? 'rgba(46,160,67,0.16);color:#7ee787' : 'rgba(56,139,253,0.15);color:#79c0ff') + ';">' + sh.loc + '</span>' +
+                  '</div>' +
+                  '<div class="truncate" style="color:#9da7b3;font-size:11px;">' + sh.eqs.slice(0, 2).join(' | ') + '</div>' +
+                  '<div class="truncate" style="color:#9da7b3;font-size:11px;">' + (sh.eqs.slice(2).join(' | ') || '&nbsp;') + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderOld(h) {
+        return '<div class="poi-scroll" style="height:' + h + 'px;overflow-y:auto;padding:12px;">' +
+          '<div style="padding:10px;border:1px solid #294160;border-radius:8px;background:#152538;margin-bottom:8px;">' +
+            '<strong style="color:#f0c674;font-size:14px;">🧭 舰C 一队多吃统筹 / 极速Diff换装（旧版双层厚顶栏占掉 86px）</strong>' +
+            '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #263c57;color:#8b949e;font-size:12px;">📍 游戏【編成】选船页码定位基准：[Lv顺] [二期舰种Tab] [艦種顺] [NEW顺]</div>' +
+          '</div>' +
+          '<div style="padding:8px;border-left:4px solid #d29922;background:rgba(210,153,34,0.14);color:#f2cc60;margin-bottom:8px;font-size:12px;">📌 必勾枢纽提醒：有 3 个核心前置任务尚未勾选！（又占掉 44px）</div>' +
+          '<div style="padding:10px;border:1px solid #f85149;background:rgba(248,81,73,0.18);color:#ffa198;border-radius:6px;margin-bottom:8px;font-weight:700;font-size:12px;">👀 改造前痛点：在 330px 高的底部横栏里，光顶栏+提醒+导航就把第一屏吃光了！下面还有 28 张海图卡片挡在前面，必须往下狂滚滚轮才能在最底下找到换装步骤 ↓</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+            Array.from({ length: 9 }).map(function (_, i) {
+              return '<div style="padding:10px;border:1px solid #26384f;background:#141f2e;border-radius:6px;"><strong>批次卡片 #' + (i + 1) + '</strong><div style="color:#8b949e;margin-top:4px;">挡在换装步骤前面的卡片海...</div></div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+
+      function render() {
+        var b = curBatch();
+        var pending = b.steps.filter(function (s) { return !state.doneIds[s.id]; });
+        var allOk = pending.length === 0;
+
+        document.querySelectorAll('.layout-btn').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-layout') === state.layout);
+        });
+        document.querySelectorAll('.scene-btn').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-scene') === state.scene);
+        });
+
+        document.getElementById('height-readout').textContent = state.dockHeight + 'px';
+        document.getElementById('viewport-badge').textContent = '下半屏插件高度：' + state.dockHeight + 'px';
+        document.getElementById('mock-game-canvas').style.display = state.showGame ? 'flex' : 'none';
+        document.getElementById('toggle-game-btn').textContent = state.showGame ? '隐藏上方游戏参照框' : '显示上方游戏参照框';
+
+        document.getElementById('layout-summary').textContent =
+          state.layout === 'A' ? '方案 A：左选图 + 中 Diff + 右手风琴6舰，三栏独立滚动不跳页'
+          : state.layout === 'B' ? '方案 B：顶栏下拉切图 + 左宽屏不折行 Diff + 右 3×2 六宫格舰娘全览'
+          : '改造前原版：顶栏与卡片海占满首屏，需往下滚好几屏才能看到换装步骤';
+
+        document.getElementById('game-fleet-preview').innerHTML = [0, 1, 2, 3, 4, 5].map(function (i) {
+          var sh = b.ships[i];
+          if (!sh) return '<div class="game-slot" style="border-style:dashed;opacity:0.55;"><span>#' + (i + 1) + ' 空置防沟</span><span>—</span></div>';
+          var ok = allOk || sh.inF1;
+          return '<div class="game-slot" style="border-color:' + (ok ? '#386898' : '#9e6a03') + ';">' +
+            '<span><strong style="color:#f0c674;">#' + sh.pos + '</strong> ' + (ok ? sh.name : '待换舰娘...') + '</span>' +
+            '<span style="color:' + (allOk ? '#56d364' : '#79c0ff') + ';font-size:11.5px;">' + (allOk ? '✓ 已就绪' : ok ? '在队' : '待调入') + '</span>' +
+          '</div>';
+        }).join('');
+
+        var sBtn = document.getElementById('game-sortie-btn');
+        sBtn.textContent = allOk ? '🔥 可点击【出撃】！' : '剩 ' + pending.length + ' 步换装';
+        sBtn.style.background = allOk ? '#c93c20' : '#2b3a4a';
+        sBtn.style.color = allOk ? '#fff' : '#8b949e';
+
+        var dock = document.getElementById('poi-plugin-dock');
+        dock.style.height = state.dockHeight + 'px';
+        if (state.layout === 'OLD') {
+          dock.innerHTML = renderOld(state.dockHeight);
+        } else {
+          var bh = state.dockHeight - 34;
+          dock.innerHTML = renderTopBar() + (state.layout === 'A' ? renderA(bh) : renderB(bh));
+        }
+
+        dock.querySelectorAll('[data-nav]').forEach(function (el) {
+          el.onclick = function () { state.scene = el.getAttribute('data-nav'); state.selectedIdx = 0; state.doneIds = {}; render(); };
+        });
+        dock.querySelectorAll('[data-sub]').forEach(function (el) {
+          el.onclick = function () { state.saurySubTab = el.getAttribute('data-sub'); render(); };
+        });
+        dock.querySelectorAll('[data-bidx]').forEach(function (el) {
+          el.onclick = function () { state.selectedIdx = Number(el.getAttribute('data-bidx')); state.doneIds = {}; render(); };
+        });
+        var sel = dock.querySelector('#b-select');
+        if (sel) sel.onchange = function (e) { state.selectedIdx = Number(e.target.value); state.doneIds = {}; render(); };
+        dock.querySelectorAll('[data-spos]').forEach(function (el) {
+          el.onclick = function () { var p = Number(el.getAttribute('data-spos')); state.expandedPos = state.expandedPos === p ? -1 : p; render(); };
+        });
+        dock.querySelectorAll('[data-step]').forEach(function (el) {
+          el.onclick = function () { state.doneIds[el.getAttribute('data-step')] = true; render(); };
+        });
+        var rst = dock.querySelector('#rst-btn');
+        if (rst) rst.onclick = function () { state.doneIds = {}; render(); };
+        var qt = dock.querySelector('#q-toggle');
+        if (qt) qt.onclick = function () { state.questsCleared = !state.questsCleared; render(); };
+      }
+
+      document.querySelectorAll('.layout-btn').forEach(function (b) {
+        b.onclick = function () { state.layout = b.getAttribute('data-layout'); render(); };
+      });
+      document.querySelectorAll('.scene-btn').forEach(function (b) {
+        b.onclick = function () { state.scene = b.getAttribute('data-scene'); state.selectedIdx = 0; state.saurySubTab = 'hunt'; state.doneIds = {}; render(); };
+      });
+      document.getElementById('height-slider').oninput = function (e) { state.dockHeight = Number(e.target.value); render(); };
+      document.getElementById('toggle-game-btn').onclick = function () { state.showGame = !state.showGame; render(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

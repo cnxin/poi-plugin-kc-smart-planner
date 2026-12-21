@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>舰队Collection · 一队多吃统筹 / 极速Diff换装 / 限时活动提醒助手（Poi 底部横栏 1:1 实机预览 & 独立运行版）</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #070d14;
+      color: #e6edf3;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .sim-toolbar {
+      height: 40px;
+      background: #101926;
+      border-bottom: 1px solid #22344a;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .sim-left, .sim-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-btn {
+      cursor: pointer;
+      border: 1px solid #2e4562;
+      background: #152334;
+      color: #c9d1d9;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .sim-btn:hover { border-color: #58a6ff; color: #fff; }
+    .sim-btn.on {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+    .stage-wrap {
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .stage-wrap.fullscreen {
+      padding: 0;
+      height: calc(100vh - 40px);
+    }
+    .poi-shell {
+      width: 100%;
+      max-width: 1060px;
+      border: 2px solid #2c4159;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b121b;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+    }
+    .stage-wrap.fullscreen .poi-shell {
+      max-width: none;
+      border: none;
+      border-radius: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .poi-titlebar {
+      height: 28px;
+      background: #141d29;
+      border-bottom: 1px solid #223042;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #8b949e;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .mock-game-area {
+      height: 165px;
+      background: radial-gradient(circle at 30% 35%, #1a3552 0%, #0d1d30 70%, #091320 100%);
+      border-bottom: 1px solid #283c54;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #9da7b3;
+    }
+    .poi-tab-strip {
+      height: 26px;
+      background: #162231;
+      border-bottom: 1px solid #283c54;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      color: #8b949e;
+    }
+    .poi-tab-cur {
+      background: #0d1520;
+      color: #f0c674;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-top: 2px solid #f0c674;
+      border-radius: 4px 4px 0 0;
+    }
+    #app {
+      width: 100%;
+      height: 330px;
+    }
+    .stage-wrap.fullscreen #app {
+      flex: 1 1 auto;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- 仅离线浏览器可见的外框预览切换条（装入 Poi 实机时不存在此条，插件直接挂载在 #app 容器） -->
+  <div class="sim-toolbar">
+    <div class="sim-left">
+      <strong style="color:#f0c674;">🖥️ 预览视口模式：</strong>
+      <button id="mode-dock-btn" class="sim-btn on">Poi 上下分屏 · 底部横栏实机框</button>
+      <button id="mode-full-btn" class="sim-btn">⛶ 独立网页全窗口铺满</button>
+    </div>
+    <div class="sim-right" id="dock-controls">
+      <span style="color:#8b949e;">底部横栏高度：</span>
+      <input id="dock-height-range" type="range" min="280" max="420" value="330" style="width:100px;" />
+      <strong id="dock-height-val" style="color:#79c0ff;font-family:monospace;">330px</strong>
+      <button id="toggle-game-ref" class="sim-btn">收起上方游戏示意框</button>
+    </div>
+  </div>
+
+  <div id="stage-wrap" class="stage-wrap">
+    <div class="poi-shell">
+      <div id="poi-chrome-top">
+        <div class="poi-titlebar">
+          <div>
+            <span class="dot" style="background:#ff5f56;"></span>
+            <span class="dot" style="background:#ffbd2e;"></span>
+            <span class="dot" style="background:#27c93f;"></span>
+            <span style="margin-left:4px;">poi 实机上下分屏比例预览（可在插件顶栏右侧随时切换 <strong>◫ 三栏(A)</strong> 与 <strong>⊞ 对开(B)</strong>）</span>
+          </div>
+          <span id="size-tag" style="color:#79c0ff;font-family:monospace;">底部插件区高度：330px</span>
+        </div>
+        <div id="mock-game-area" class="mock-game-area">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span><strong style="background:#d29922;color:#0b121b;padding:2px 7px;border-radius:4px;margin-right:6px;">上半屏游戏画面区</strong> 舰队Collection HTML5 画布（1200×720 等比缩放）</span>
+            <span style="font-family:monospace;">⛽ 284,510 | 💣 279,120 | 🔩 299,800 | ✈️ 265,400</span>
+          </div>
+          <div style="text-align:center;color:#c9d1d9;font-size:13px;">
+            ⬆️ 提督在此处手动点击【編成 / 改装 / 出撃】 &nbsp;|&nbsp; ⬇️ 下方即为 100% 真实引擎驱动的底部横栏插件实机画面
+          </div>
+          <div style="font-size:11.5px;color:#7ee787;">
+            💡 提示：点击下方插件顶栏的「◫ 三栏(A) | ⊞ 对开(B)」可实时切换两种排版；点击步骤右侧「✓ 模拟已点」可测试自动消步！
+          </div>
+        </div>
+        <div class="poi-tab-strip">
+          <span>⚓ 综合</span>
+          <span>📖 航海日志</span>
+          <span>🔮 未卜先知</span>
+          <span class="poi-tab-cur">🧭 任务统筹 & 仓库定位</span>
+        </div>
+      </div>
+
+      <!-- 插件真实挂载点 -->
+      <div id="app"></div>
+    </div>
+  </div>
+
+  <!-- 内置轻量级零依赖 React 兼容运行时 (离线断网亦可 0ms 秒开，完整支持 input/textarea/select 受控组件) -->
+  <script>
+    (function (global) {
+      'use strict';
+
+      function flattenChildren(arr, out) {
+        if (arr == null || arr === false || arr === true) return;
+        if (Array.isArray(arr)) {
+          for (var i = 0; i < arr.length; i++) flattenChildren(arr[i], out);
+        } else {
+          out.push(typeof arr === 'object' ? arr : String(arr));
+        }
+      }
+
+      function createElement(type, props) {
+        var children = [];
+        for (var i = 2; i < arguments.length; i++) {
+          flattenChildren(arguments[i], children);
+        }
+        return { type: type, props: props || {}, children: children };
+      }
+
+      function Component(props) {
+        this.props = props || {};
+        this.state = {};
+      }
+      Component.prototype.setState = function (updater) {
+        var nextPartial = typeof updater === 'function' ? updater(this.state, this.props) : updater;
+        this.state = Object.assign({}, this.state, nextPartial);
+        if (this._rerender) this._rerender();
+      };
+
+      function applyProps(dom, oldProps, newProps) {
+        var k;
+        for (k in oldProps) {
+          if (k === 'key' || k === 'children') continue;
+          if (!(k in newProps)) {
+            if (k.indexOf('on') === 0 && dom._listeners && dom._listeners[k]) {
+              dom.removeEventListener(k.slice(2).toLowerCase(), dom._listeners[k]);
+              delete dom._listeners[k];
+            } else if (k === 'className') {
+              dom.className = '';
+            } else if (k === 'style') {
+              dom.removeAttribute('style');
+            } else {
+              dom.removeAttribute(k);
+            }
+          }
+        }
+        for (k in newProps) {
+          if (k === 'key' || k === 'children') continue;
+          var val = newProps[k];
+          if (k.indexOf('on') === 0 && typeof val === 'function') {
+            var evName = k.slice(2).toLowerCase();
+            if (evName === 'change' && (dom.tagName === 'INPUT' || dom.tagName === 'TEXTAREA')) {
+              evName = 'input';
+            }
+            dom._listeners = dom._listeners || {};
+            if (dom._listeners[k]) dom.removeEventListener(evName, dom._listeners[k]);
+            dom._listeners[k] = val;
+            dom.addEventListener(evName, val);
+          } else if (k === 'className') {
+            if (dom.className !== (val || '')) dom.className = val || '';
+          } else if (k === 'style' && val && typeof val === 'object') {
+            dom.removeAttribute('style');
+            Object.assign(dom.style, val);
+          } else if (k === 'value' && (dom.tagName === 'INPUT' || dom.tagName === 'TEXTAREA' || dom.tagName === 'SELECT')) {
+            var sVal = val == null ? '' : String(val);
+            if (dom.value !== sVal) dom.value = sVal;
+          } else if (val != null && val !== false) {
+            dom.setAttribute(k, val === true ? '' : String(val));
+          }
+        }
+      }
+
+      function syncSelectValue(dom, props) {
+        if (dom && dom.tagName === 'SELECT' && props && props.value != null) {
+          var targetVal = String(props.value);
+          if (dom.value !== targetVal) dom.value = targetVal;
+        }
+      }
+
+      function reconcile(parentDom, oldInst, vnode) {
+        if (vnode == null || vnode === false) {
+          if (oldInst && oldInst.dom && oldInst.dom.parentNode === parentDom) {
+            parentDom.removeChild(oldInst.dom);
+          }
+          return null;
+        }
+        if (typeof vnode === 'string' || typeof vnode === 'number') {
+          var textStr = String(vnode);
+          if (oldInst && oldInst.isText) {
+            if (oldInst.text !== textStr) {
+              oldInst.dom.nodeValue = textStr;
+              oldInst.text = textStr;
+            }
+            return oldInst;
+          }
+          var textDom = document.createTextNode(textStr);
+          if (oldInst && oldInst.dom && oldInst.dom.parentNode === parentDom) {
+            parentDom.replaceChild(textDom, oldInst.dom);
+          } else {
+            parentDom.appendChild(textDom);
+          }
+          return { isText: true, text: textStr, dom: textDom };
+        }
+        if (typeof vnode.type === 'function') {
+          var fullProps = Object.assign({}, vnode.props, { children: vnode.children });
+          if (oldInst && oldInst.compType === vnode.type) {
+            oldInst.publicInstance.props = fullProps;
+            var subVnode = oldInst.publicInstance.render();
+            oldInst.childInst = reconcile(parentDom, oldInst.childInst, subVnode);
+            oldInst.dom = oldInst.childInst ? oldInst.childInst.dom : null;
+            return oldInst;
+          }
+          var pub = new vnode.type(fullProps);
+          var compInst = { compType: vnode.type, publicInstance: pub, childInst: null, dom: null };
+          pub._rerender = function () {
+            var nextSub = pub.render();
+            compInst.childInst = reconcile(parentDom, compInst.childInst, nextSub);
+            compInst.dom = compInst.childInst ? compInst.childInst.dom : null;
+          };
+          compInst.childInst = reconcile(parentDom, oldInst, pub.render());
+          compInst.dom = compInst.childInst ? compInst.childInst.dom : null;
+          if (typeof pub.componentDidMount === 'function') pub.componentDidMount();
+          return compInst;
+        }
+        if (oldInst && oldInst.tag === vnode.type) {
+          applyProps(oldInst.dom, oldInst.props, vnode.props);
+          oldInst.props = vnode.props;
+          reconcileChildren(oldInst, vnode.children);
+          syncSelectValue(oldInst.dom, vnode.props);
+          return oldInst;
+        }
+        var el = document.createElement(vnode.type);
+        applyProps(el, {}, vnode.props);
+        var inst = { tag: vnode.type, props: vnode.props, dom: el, childInsts: [] };
+        reconcileChildren(inst, vnode.children);
+        syncSelectValue(el, vnode.props);
+        if (oldInst && oldInst.dom && oldInst.dom.parentNode === parentDom) {
+          parentDom.replaceChild(el, oldInst.dom);
+        } else {
+          parentDom.appendChild(el);
+        }
+        return inst;
+      }
+
+      function reconcileChildren(inst, nextChildren) {
+        var dom = inst.dom;
+        var prev = inst.childInsts || [];
+        var nextInsts = [];
+        var maxLen = Math.max(prev.length, nextChildren.length);
+        for (var i = 0; i < maxLen; i++) {
+          var cInst = reconcile(dom, prev[i] || null, i < nextChildren.length ? nextChildren[i] : null);
+          if (cInst) nextInsts.push(cInst);
+        }
+        inst.childInsts = nextInsts;
+      }
+
+      global.MiniReact = {
+        Component: Component,
+        createElement: createElement,
+        render: function (vnode, container) {
+          container._rootInst = reconcile(container, container._rootInst || null, vnode);
+        }
+      };
+    })(window);
+  </script>
+
+  <!-- 加载与 Poi 插件 100% 同源的核心模块 -->
+  <script src="./core/constants.js"></script>
+  <script src="./core/nameTranslator.js"></script>
+  <script src="./core/questDatabase.js"></script>
+  <script src="./core/mapTemplates.js"></script>
+  <script src="./core/locatorEngine.js"></script>
+  <script src="./core/loadoutMatcher.js"></script>
+  <script src="./core/plannerEngine.js"></script>
+  <script src="./core/diffEngine.js"></script>
+  <script src="./core/sauryModule.js"></script>
+  <script src="./core/eventTracker.js"></script>
+  <script src="./core/factoryCoordinator.js"></script>
+  <script src="./core/highValueQuests.js"></script>
+  <script src="./core/scrapAdvisor.js"></script>
+  <script src="./core/deckBuilderImporter.js"></script>
+  <script src="./core/eoTracker.js"></script>
+  <script src="./core/akashiData.js"></script>
+  <script src="./core/akashiRadar.js"></script>
+  <script src="./core/senkaTracker.js"></script>
+  <script src="./core/questSync.js"></script>
+  <script src="./ui/styles.js"></script>
+  <script src="./ui/AppView.js"></script>
+  <script src="./demo/mockPortData.js"></script>
+
+  <script>
+    (function () {
+      var AppClass = window.KCSmartAppView.createSmartPlannerComponent(window.MiniReact);
+      var mock = window.KCSmartMockData.MOCK_PORT_DATA;
+      var appEl = document.getElementById('app');
+      window.MiniReact.render(
+        window.MiniReact.createElement(AppClass, {
+          demoPortData: mock,
+          observedQuests: mock.observedQuests,
+          fallbackMasters: { $ships: mock.$ships, $equips: mock.$equips }
+        }),
+        appEl
+      );
+
+      // 外壳视口切换逻辑
+      var stageWrap = document.getElementById('stage-wrap');
+      var chromeTop = document.getElementById('poi-chrome-top');
+      var dockCtrls = document.getElementById('dock-controls');
+      var btnDock = document.getElementById('mode-dock-btn');
+      var btnFull = document.getElementById('mode-full-btn');
+      var rangeEl = document.getElementById('dock-height-range');
+      var valEl = document.getElementById('dock-height-val');
+      var sizeTag = document.getElementById('size-tag');
+      var gameRef = document.getElementById('mock-game-area');
+      var btnGame = document.getElementById('toggle-game-ref');
+      var showGame = true;
+
+      btnDock.onclick = function () {
+        stageWrap.classList.remove('fullscreen');
+        chromeTop.style.display = 'block';
+        dockCtrls.style.display = 'flex';
+        appEl.style.height = rangeEl.value + 'px';
+        btnDock.classList.add('on');
+        btnFull.classList.remove('on');
+      };
+
+      btnFull.onclick = function () {
+        stageWrap.classList.add('fullscreen');
+        chromeTop.style.display = 'none';
+        dockCtrls.style.display = 'none';
+        appEl.style.height = '100%';
+        btnFull.classList.add('on');
+        btnDock.classList.remove('on');
+      };
+
+      rangeEl.oninput = function (e) {
+        var h = e.target.value + 'px';
+        appEl.style.height = h;
+        valEl.textContent = h;
+        sizeTag.textContent = '底部插件区高度：' + h;
+      };
+
+      btnGame.onclick = function () {
+        showGame = !showGame;
+        gameRef.style.display = showGame ? 'flex' : 'none';
+        btnGame.textContent = showGame ? '收起上方游戏示意框' : '显示上方游戏示意框';
+      };
+    })();
+  </script>
+</body>
+</html>
