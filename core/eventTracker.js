@@ -289,14 +289,13 @@
       progressByEvent: {},
       reminderSettings: { ...DEFAULT_REMINDER_SETTINGS },
       reminderLog: {},
-      migrations: opts.demoMode ? {} : { saury_2026_ended_v1: true },
+      migrations: opts.demoMode ? {} : { saury_2026_ended_v1: true, saury_2026_ended_v2: true },
       _isDemoSeed: Boolean(opts.demoMode),
     };
   }
 
   function hydrateEventState(saved, options) {
     const opts = options || {};
-    const nowMs = opts.nowMs || Date.now();
     const base = createDefaultEventState(opts);
     if (!saved || typeof saved !== 'object') return base;
     if (!opts.demoMode && saved._isDemoSeed) return base;
@@ -306,20 +305,22 @@
         : base.events;
     const migrations = saved.migrations && typeof saved.migrations === 'object' ? { ...saved.migrations } : {};
 
-    // 一次性历史迁移：将旧版未填截止日期、仍保持启用的 2026 秋刀鱼祭自动补全为 2026/12/18 结束并停用，防止跨周末登录后误弹提醒
-    if (!opts.demoMode && !migrations.saury_2026_ended_v1) {
+    // 一次性历史迁移 v2：2026 秋刀鱼祭已于 2026/12/18 结束；
+    // 旧版登录页曾把 5 天后的演示截止日（如 2026-12-23T10:00）误写入 localStorage 导致 v1 迁移跳过，
+    // 这里对所有已持久化的本地缓存统一清理 2026 年内的 saury_2026（含空值与误写入的 12/23~12/26），改为 12/18 结束并停用。
+    if (!migrations.saury_2026_ended_v2) {
+      const year2027Start = Date.UTC(2027, 0, 1, 0, 0, 0);
       events = events.map((ev) => {
-        if (ev.id !== 'saury_2026') return ev;
+        const isSaury2026 = ev.id === 'saury_2026' || (ev.kind === 'saury' && String(ev.name || '').includes('2026'));
+        if (!isSaury2026) return ev;
         const parsedEnd = parseDeadlineMs(ev.endAt);
-        if (!ev.endAt) {
+        if (!ev.endAt || parsedEnd === null || parsedEnd < year2027Start) {
           return { ...ev, endAt: '2026-12-18T11:00:00+09:00', enabled: false };
-        }
-        if (parsedEnd !== null && parsedEnd <= nowMs) {
-          return { ...ev, enabled: false };
         }
         return ev;
       });
       migrations.saury_2026_ended_v1 = true;
+      migrations.saury_2026_ended_v2 = true;
     }
 
     const activeValid = events.some((e) => e.id === saved.activeEventId);

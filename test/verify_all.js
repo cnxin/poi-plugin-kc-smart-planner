@@ -850,6 +850,26 @@ const migratedLive = EventTracker.hydrateEventState(legacySaved, { demoMode: fal
 assert.strictEqual(migratedLive.events[0].enabled, false, '旧缓存中未设截止的 2026 秋刀鱼应自动停用');
 assert.strictEqual(migratedLive.events[0].endAt, '2026-12-18T11:00:00+09:00');
 assert.strictEqual(migratedLive.migrations.saury_2026_ended_v1, true);
+assert.strictEqual(migratedLive.migrations.saury_2026_ended_v2, true);
+
+// 复现 2026-12-22 真实故障：12/18 登录页将演示截止日 2026-12-23T10:00 误存入缓存且已打过 v1 标记，v2 必须彻底清理并零提醒
+const tuesdayNow = Date.UTC(2026, 11, 22, 4, 28, 0); // 2026-12-22 12:28 CST
+const poisonedSaved = {
+  activeEventId: 'saury_2026',
+  events: [{ ...sauryEv, enabled: true, endAt: '2026-12-23T10:00' }],
+  reminderLog: {},
+  migrations: { saury_2026_ended_v1: true },
+};
+const cleanedV2 = EventTracker.hydrateEventState(poisonedSaved, { demoMode: false, nowMs: tuesdayNow });
+assert.strictEqual(cleanedV2.events[0].enabled, false, 'v2 迁移应自动停用被 2026-12-23T10:00 污染的 saury_2026');
+assert.strictEqual(cleanedV2.events[0].endAt, '2026-12-18T11:00:00+09:00');
+const cleanedEval = EventTracker.evaluateAllEvents(cleanedV2, { useitems: {}, nowMs: tuesdayNow });
+assert.strictEqual(EventTracker.pickTopbarEventSummary(cleanedEval.list), null, '清理后顶栏不应再显示秋刀鱼胶囊');
+assert.strictEqual(
+  EventTracker.collectDueReminders(cleanedV2, cleanedEval.list, { type: 'port', isLive: true }, tuesdayNow).due.length,
+  0,
+  '清理后 12/22 登录绝不再触发任何提醒'
+);
 // 用户后续若主动重新启用（用于下期），一次性迁移不得再强行关掉
 const reEnabledByUser = EventTracker.hydrateEventState(
   { ...migratedLive, events: [{ ...migratedLive.events[0], enabled: true, endAt: '2027-12-15' }] },

@@ -1,6 +1,6 @@
 {
   "name": "poi-plugin-kc-smart-planner",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "舰队Collection 一队多吃规划（出击/工厂拆装/演习）+ 在线任务同步 + 通用限时活动道具账本与常驻提醒 + 战果工作台 + 明石工坊383项 + 制空模拟器双向联动 + EO勋章 + 大奖雷达 + 安全断舍离（纯只读安全插件）",
   "main": "index.js",
   "scripts": {

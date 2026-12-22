@@ -171,11 +171,10 @@
       const isLive = Boolean(props && props.ships && Object.keys(props.ships).length > 0);
       const hydrated = EventTracker.hydrateEventState(saved, { demoMode: !isLive });
       if (
-        isLive &&
         saved &&
-        (!saved.migrations || !saved.migrations.saury_2026_ended_v1) &&
+        (!saved.migrations || !saved.migrations.saury_2026_ended_v2) &&
         hydrated.migrations &&
-        hydrated.migrations.saury_2026_ended_v1
+        hydrated.migrations.saury_2026_ended_v2
       ) {
         safeSaveJson(STORAGE_KEY_EVENTS, hydrated);
       }
@@ -1130,7 +1129,7 @@
           // 防止 Poi 停在登录页时先生成了演示种子（或跳过了历史迁移），登录后首次接入实机时立即切换为实机状态
           if (
             isLive &&
-            (working._isDemoSeed || !working.migrations || !working.migrations.saury_2026_ended_v1)
+            (working._isDemoSeed || !working.migrations || !working.migrations.saury_2026_ended_v2)
           ) {
             const seedOrSaved = working._isDemoSeed ? safeLoadJson(STORAGE_KEY_EVENTS, null) : working;
             working = EventTracker.hydrateEventState(seedOrSaved, { demoMode: false, nowMs });
