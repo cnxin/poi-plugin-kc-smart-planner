@@ -38,24 +38,24 @@
 })(typeof self !== 'undefined' ? self : this, function (_Constants, QuestDB, Factory, HighValueQuests) {
   'use strict';
 
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
   const KCWIKI_LATEST_PAGE_URL = 'https://zh.kcwiki.cn/wiki/%E4%BB%BB%E5%8A%A1/%E6%9C%80%E6%96%B0%E4%BB%BB%E5%8A%A1';
   const KCWIKI_MAIN_PAGE_URL = 'https://zh.kcwiki.cn/wiki/%E4%BB%BB%E5%8A%A1';
-  const BUNDLED_LATEST_TIMESTAMP = '2026-12-20T10:05:21Z';
+  const BUNDLED_LATEST_TIMESTAMP = '2026-12-25T13:16:06Z';
   const BUNDLED_LATEST_SYNCED_AT = Date.parse(BUNDLED_LATEST_TIMESTAMP);
 
-  // 内置截至 2026-12-20 18:05 (UTC+8) 的舰娘百科「任务/最新任务」快照（在线点击同步后自动被更新结果覆盖）
+  // 内置截至 2026-12-25 21:16 (UTC+8) 的舰娘百科「任务/最新任务」快照（在线点击同步后自动被更新结果覆盖）
   const BUNDLED_LATEST_WIKITEXT = `
-===2026年圣诞限时任务【2026/12/18～?】===
-{{任务表|条目=任务| type =出击| 编号 =2612B1|<!---->前置 =|前置2 =
+===2026年圣诞限时任务【2026/12/18～2026/12/27】===
+{{任务表|条目=任务| type =出击| 编号 =2612B1|<!--962-->前置 =|前置2 =
 | 日文任务名字 =【Xmas限定】Xmas健康偵察隊、抜錨です！
 | 中文任务名字 =【Xmas限定】Xmas健康侦察队，拔锚！
 | 中文任务说明 =以包含“萩风”“阳炎”“亲潮”“初风”“潮”“曙”“夕云”“早波”“滨波”“瑞穗”“平安丸”“日枝丸”“迅鲸”“长鲸”“霰”“狭雾”中4艘以上的舰队，对南西诸岛冲、制油所地带沿岸进行Xmas健康反复侦察！
 | 燃料 =0| 弹药 =0| 钢铁 =1224| 铝 =0
 | 奖励 ='''以下奖励三选一：<br />{{新型兵装资材}}×1<br/>{{礼物箱}}×1<br/>{{工厂资源}}×1<br />以下奖励三选一：<br />{{开发资材}}×15<br/>{{改修资材}}×4<br/>{{特制家具职人}}×1'''
-| 备注 =以包含【萩风、阳炎、亲潮、初风、潮、曙、夕云、早波、滨波、瑞穗、平安丸、日枝丸、迅鲸、长鲸、霰、狭雾】中'''4名'''舰娘的舰队出击1-2、1-3击破Boss，各取得4次S?胜。
+| 备注 =以包含【萩风、阳炎、亲潮、初风、潮、曙、夕云、早波、滨波、瑞穗、平安丸、日枝丸、迅鲸、长鲸、霰、狭雾】中'''4名'''舰娘的舰队出击1-2、1-3击破Boss，各取得4次A胜。
 }}
-{{任务表|条目=任务| type =出击| 编号 =2612B2|<!---->前置 =2612B1|前置2 =Bd3
+{{任务表|条目=任务| type =出击| 编号 =2612B2|<!--963-->前置 =2612B1|前置2 =Bd3
 | 日文任务名字 =【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！
 | 中文任务名字 =【Xmas限定】圣诞夜巡洋战队，前往南西诸岛！
 | 中文任务说明 =以旗舰及僚舰中包含“铃谷”“熊野”“衣笠”“那珂”“球磨”“酒匂”“矢矧改二/乙”“利根/筑摩改二”“Sheffield”“Atlanta”“Gotland”的舰队，对巴士海峡、东部奥廖尔海、冲之岛海域进行反复哨戒！
@@ -63,7 +63,7 @@
 | 奖励 ='''以下奖励三选一：<br />{{新型火炮兵装资材}}×3<br/>{{勋章}}×3<br/>{{高速修复材}}×30<br />以下奖励三选一：<br />{{新型兵装资材}}×3<br/>{{海外舰最新技术}}×3<br/>{{战斗详报}}×1'''
 | 备注 =以包含【铃谷、熊野、衣笠、那珂、球磨、酒匂、矢矧改二/乙、利根改二、筑摩改二、谢菲尔德、亚特兰大、哥特兰】中'''2名'''舰娘并以其一作为'''旗舰'''的舰队，出击2-2、2-3、2-4击破Boss，各取得2次S胜。
 }}
-{{任务表|条目=任务| type =出击| 编号 =2612B3|<!---->前置 =2612B2|前置2 =Bd7
+{{任务表|条目=任务| type =出击| 编号 =2612B3|<!--964-->前置 =2612B2|前置2 =Bd7
 | 日文任务名字 =【拡張作戦】Xmas哨戒隊、警戒を厳に！
 | 中文任务名字 =【扩张作战】Xmas哨戒队，严加警戒！
 | 中文任务说明 =以旗舰及僚舰配备“Norge”“Eidsvold”“Vautour”“平户”“福江”“佐渡”“择捉”“朝云”“山云”“野埼”及丁型海防舰的哨戒队，在镇守府近海与南西诸岛近海实施Xmas反复哨戒！
@@ -71,7 +71,7 @@
 | 奖励 ='''以下奖励三选一：<br />[[三式水中探信仪]]{{Green|★+9}}×2<br/>{{改装设计图}}×1<br/>{{高速建造材}}×40<br />以下奖励三选一：<br />{{工厂资源}}×3<br/>{{补强增设}}×2<br/>{{高速建造材}}×48'''
 | 备注 =以包含【挪威、埃兹沃尔、秃鹫、平户、福江、佐渡、择捉、朝云、山云、野埼、丁型海防舰（第四号/二十二号/三〇号海防舰）】中'''2名'''舰娘并以其一作为'''旗舰'''的舰队，出击1-5、2-1击破Boss，各取得3次S胜。
 }}
-{{任务表|条目=任务| type =出击| 编号 =2612B4|<!---->前置 =2612B3|前置2 =Cs2
+{{任务表|条目=任务| type =出击| 编号 =2612B4|<!--965-->前置 =2612B3|前置2 =Cs2
 | 日文任务名字 =【拡張作戦】Xmas機動部隊、縦横無尽！
 | 中文任务名字 =【扩张作战】Xmas机动部队，纵横无尽！
 | 中文任务说明 =以配备“Béarn”“Ranger”“Langley”“翔鹤”“瑞鹤”“Commandant Teste”“Johnston”中3艘以上（含旗舰）的舰队，展开至冲之岛近海、北方AL海域、咖喱洋里兰卡岛近海！反复压制敌方战力！
@@ -90,7 +90,7 @@
 }}
 
 ===2026年12月18日更新常驻任务===
-{{任务表|条目=任务| type =出击| 编号 =B219|<!----> 前置 =| 前置2 =
+{{任务表|条目=任务| type =出击| 编号 =B219|<!--1054--> 前置 =| 前置2 =
 | 日文任务名字 =改装駆逐艦「時津風改二」、前線展開せよ！
 | 中文任务名字 =改装驱逐舰“时津风改二”，前线展开！
 | 中文任务说明 =以改装驱逐舰“时津风改二”为旗舰，二号舰配备“天津风改二”或“雪风改二”！以该舰队展开至南西诸岛防卫线、冲之岛海、萨部岛近海海域、沙门海域、昭南本土航线！歼灭敌舰队！
@@ -959,6 +959,288 @@
     return { scraps, resources, hasPrepare, isConversion };
   }
 
+  // ==================== 分节日期解析、期限倒计时与任务链排序 ====================
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function parseExactDateParts(raw) {
+    if (!raw) return null;
+    const m = String(raw).match(/(\d{4})\s*[\/\-年]\s*(\d{1,2})\s*[\/\-月]\s*(\d{1,2})\s*日?(?![\d?])/);
+    if (!m) return null;
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    const d = Number(m[3]);
+    if (y < 2013 || y > 2099 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return {
+      iso: `${y}-${pad2(mo)}-${pad2(d)}`,
+      short: `${mo}/${d}`,
+      num: y * 10000 + mo * 100 + d,
+    };
+  }
+
+  function parseSectionMeta(sectionTitle) {
+    const raw = normalizeCompact(sectionTitle || '');
+    if (!raw) {
+      return { cleanSectionTitle: '', dateRangeText: '', startDate: null, endDate: null, sectionDate: 0 };
+    }
+    let cleanSectionTitle = raw;
+    let dateRangeText = '';
+    let startDate = null;
+    let endDate = null;
+    let sectionDate = 0;
+
+    const bracketMatch = raw.match(/【([^】]+)】/);
+    if (bracketMatch) {
+      dateRangeText = normalizeCompact(bracketMatch[1]);
+      cleanSectionTitle = normalizeCompact(raw.replace(bracketMatch[0], ''));
+      const parts = dateRangeText.split(/[～~\-—]+/);
+      const pStart = parseExactDateParts(parts[0]);
+      if (pStart) {
+        startDate = pStart.iso;
+        sectionDate = pStart.num;
+      }
+      if (parts.length > 1) {
+        const pEnd = parseExactDateParts(parts[1]);
+        if (pEnd) endDate = pEnd.iso;
+      }
+    }
+
+    if (!sectionDate) {
+      const pTitle = parseExactDateParts(raw);
+      if (pTitle) {
+        startDate = pTitle.iso;
+        sectionDate = pTitle.num;
+      }
+    }
+
+    return { cleanSectionTitle: cleanSectionTitle || raw, dateRangeText, startDate, endDate, sectionDate };
+  }
+
+  function computeExpiryInfo(endDate, dateRangeText, isLimitedTime, nowMs) {
+    if (!isLimitedTime) return null;
+    if (endDate && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+      const [ey, em, ed] = endDate.split('-').map(Number);
+      const nowD = new Date(nowMs || Date.now());
+      const todayUtc = Date.UTC(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+      const endUtc = Date.UTC(ey, em - 1, ed);
+      const daysLeft = Math.round((endUtc - todayUtc) / 86400000);
+      const shortEnd = `${em}/${ed}`;
+      if (daysLeft < 0) {
+        return { state: 'expired', daysLeft, badgeText: `已过 ${shortEnd}`, shortText: `已过期限 (${shortEnd})`, urgency: 'muted' };
+      }
+      if (daysLeft === 0) {
+        return { state: 'today', daysLeft: 0, badgeText: '今日截止！', shortText: `今日截止 (${shortEnd})`, urgency: 'danger' };
+      }
+      if (daysLeft === 1) {
+        return { state: 'tomorrow', daysLeft: 1, badgeText: '明日截止', shortText: `至 ${shortEnd} · 明日截止`, urgency: 'danger' };
+      }
+      if (daysLeft <= 3) {
+        return { state: 'soon', daysLeft, badgeText: `剩 ${daysLeft} 天`, shortText: `至 ${shortEnd} · 剩${daysLeft}天`, urgency: 'warn' };
+      }
+      return { state: 'active', daysLeft, badgeText: `至 ${shortEnd}`, shortText: `至 ${shortEnd} · 剩${daysLeft}天`, urgency: 'limited' };
+    }
+    if (dateRangeText) {
+      return { state: 'open', daysLeft: null, badgeText: dateRangeText, shortText: dateRangeText, urgency: 'limited' };
+    }
+    return { state: 'unknown', daysLeft: null, badgeText: '期间限定', shortText: '期间限定', urgency: 'limited' };
+  }
+
+  const CODE_CAT_ORDER = { A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6 };
+
+  function parseCodeSortKey(code) {
+    const raw = String(code || '').trim();
+    if (!raw) return { hasCode: false, hasYm: false, ym: 0, catIdx: 99, sub: '', num: 99999, raw: '' };
+    const mYm = raw.match(/^(\d{4})([A-Za-z])([a-z]*)(\d+)?$/);
+    if (mYm) {
+      const cat = mYm[2].toUpperCase();
+      return {
+        hasCode: true,
+        hasYm: true,
+        ym: Number(mYm[1]),
+        catIdx: CODE_CAT_ORDER[cat] !== undefined ? CODE_CAT_ORDER[cat] : 50,
+        sub: mYm[3] || '',
+        num: mYm[4] ? Number(mYm[4]) : 0,
+        raw,
+      };
+    }
+    const mStd = raw.match(/^([A-Za-z])([a-z]*)(\d+)?$/);
+    if (mStd) {
+      const cat = mStd[1].toUpperCase();
+      return {
+        hasCode: true,
+        hasYm: false,
+        ym: 0,
+        catIdx: CODE_CAT_ORDER[cat] !== undefined ? CODE_CAT_ORDER[cat] : 50,
+        sub: mStd[2] || '',
+        num: mStd[3] ? Number(mStd[3]) : 0,
+        raw,
+      };
+    }
+    return { hasCode: true, hasYm: false, ym: 0, catIdx: 98, sub: raw, num: 99999, raw };
+  }
+
+  // 自然顺序比较器（保证同批次/同任务链始终正序 ①→②→③→④，且新更新批次在前）
+  function compareByNaturalOrder(a, b) {
+    const aHasW = typeof a.wikiOrder === 'number' && a.wikiOrder >= 0;
+    const bHasW = typeof b.wikiOrder === 'number' && b.wikiOrder >= 0;
+    if (aHasW && bHasW && a.wikiOrder !== b.wikiOrder) return a.wikiOrder - b.wikiOrder;
+    if (aHasW !== bHasW) return aHasW ? -1 : 1;
+
+    const aDate = Number(a.sectionDate || 0);
+    const bDate = Number(b.sectionDate || 0);
+    if (aDate !== bDate) return bDate - aDate;
+
+    const ka = parseCodeSortKey(a.code);
+    const kb = parseCodeSortKey(b.code);
+    if (ka.hasYm && kb.hasYm) {
+      if (ka.ym !== kb.ym) return kb.ym - ka.ym; // 新年月在前（2612 在 2611 前）
+      if (ka.catIdx !== kb.catIdx) return ka.catIdx - kb.catIdx;
+      if (ka.sub !== kb.sub) return ka.sub.localeCompare(kb.sub);
+      if (ka.num !== kb.num) return ka.num - kb.num; // 同批次内正序 1 → 2 → 3 → 4
+    } else if (ka.hasYm !== kb.hasYm) {
+      return ka.hasYm ? -1 : 1;
+    } else if (ka.hasCode && kb.hasCode) {
+      if (ka.catIdx !== kb.catIdx) return ka.catIdx - kb.catIdx;
+      if (ka.sub !== kb.sub) return ka.sub.localeCompare(kb.sub);
+      if (ka.num !== kb.num) return ka.num - kb.num;
+    } else if (ka.hasCode !== kb.hasCode) {
+      return ka.hasCode ? -1 : 1;
+    }
+
+    const aId = Number(a.api_no || 0);
+    const bId = Number(b.api_no || 0);
+    if (aId !== bId) {
+      if (aId > 0 && bId > 0) return aId - bId; // 同组内按 ID 升序（962→963→964→965），绝不倒排任务链
+      return aId > 0 ? -1 : 1;
+    }
+    return String(a.key || '').localeCompare(String(b.key || ''));
+  }
+
+  // 组内按前置依赖链拓扑排序 + 标注链式步骤号（如 1/4 → 2/4 → 3/4 → 4/4）
+  function orderByPrerequisiteChain(list) {
+    if (!Array.isArray(list) || list.length <= 1) {
+      return (list || []).map((e) => ({ ...e, chainStep: 0, chainTotal: 0, chainPrevCodes: [] }));
+    }
+    const items = list.slice();
+    const byCode = new Map();
+    items.forEach((e, idx) => {
+      if (e.code) byCode.set(String(e.code).trim().toUpperCase(), idx);
+    });
+
+    const n = items.length;
+    const inDeg = new Array(n).fill(0);
+    const adj = Array.from({ length: n }, () => []);
+    const parents = Array.from({ length: n }, () => []);
+
+    for (let i = 0; i < n; i++) {
+      const pres = Array.isArray(items[i].pre) ? items[i].pre : [];
+      pres.forEach((pCode) => {
+        const pIdx = byCode.get(String(pCode || '').trim().toUpperCase());
+        if (pIdx !== undefined && pIdx !== i && !adj[pIdx].includes(i)) {
+          adj[pIdx].push(i);
+          parents[i].push(pIdx);
+          inDeg[i] += 1;
+        }
+      });
+    }
+
+    // Kahn 拓扑排序（同层就绪节点按 compareByNaturalOrder 稳定排序）
+    const ready = [];
+    for (let i = 0; i < n; i++) {
+      if (inDeg[i] === 0) ready.push(i);
+    }
+    const orderedIdx = [];
+    const visited = new Set();
+    while (orderedIdx.length < n) {
+      if (ready.length === 0) {
+        // 环路兜底：从未访问节点中选自然序最前的
+        let best = -1;
+        for (let i = 0; i < n; i++) {
+          if (visited.has(i)) continue;
+          if (best < 0 || compareByNaturalOrder(items[i], items[best]) < 0) best = i;
+        }
+        if (best < 0) break;
+        ready.push(best);
+      }
+      ready.sort((i, j) => compareByNaturalOrder(items[i], items[j]));
+      const u = ready.shift();
+      if (visited.has(u)) continue;
+      visited.add(u);
+      orderedIdx.push(u);
+      adj[u].forEach((v) => {
+        inDeg[v] -= 1;
+        if (inDeg[v] === 0 && !visited.has(v)) ready.push(v);
+      });
+    }
+
+    // 计算无向连通分量，仅为包含前置链（长度 ≥ 2）的任务标注步骤号
+    const compId = new Array(n).fill(-1);
+    const compMembers = [];
+    for (let i = 0; i < n; i++) {
+      if (compId[i] !== -1) continue;
+      const cid = compMembers.length;
+      const members = [];
+      const stack = [i];
+      compId[i] = cid;
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        members.push(cur);
+        adj[cur].forEach((nb) => {
+          if (compId[nb] === -1) {
+            compId[nb] = cid;
+            stack.push(nb);
+          }
+        });
+        parents[cur].forEach((nb) => {
+          if (compId[nb] === -1) {
+            compId[nb] = cid;
+            stack.push(nb);
+          }
+        });
+      }
+      compMembers.push(members);
+    }
+
+    const posInComp = new Array(n).fill(0);
+    const compCounters = new Array(compMembers.length).fill(0);
+    orderedIdx.forEach((idx) => {
+      const cid = compId[idx];
+      compCounters[cid] += 1;
+      posInComp[idx] = compCounters[cid];
+    });
+
+    return orderedIdx.map((idx) => {
+      const cid = compId[idx];
+      const total = compMembers[cid].length;
+      return {
+        ...items[idx],
+        chainStep: total >= 2 ? posInComp[idx] : 0,
+        chainTotal: total >= 2 ? total : 0,
+        chainPrevCodes: parents[idx].map((pIdx) => items[pIdx].code).filter(Boolean),
+      };
+    });
+  }
+
+  function enrichEntryMeta(entry) {
+    if (!entry || typeof entry !== 'object') return entry;
+    const secMeta = parseSectionMeta(entry.sectionTitle || '');
+    const cleanSectionTitle = entry.cleanSectionTitle || secMeta.cleanSectionTitle;
+    const dateRangeText = entry.dateRangeText || secMeta.dateRangeText;
+    const endDate = entry.endDate || secMeta.endDate;
+    const sectionDate = Number(entry.sectionDate || 0) || secMeta.sectionDate;
+    return {
+      ...entry,
+      cleanSectionTitle,
+      dateRangeText,
+      endDate,
+      sectionDate,
+      sectionOrder: typeof entry.sectionOrder === 'number' ? entry.sectionOrder : null,
+      wikiOrder: typeof entry.wikiOrder === 'number' ? entry.wikiOrder : null,
+    };
+  }
+
   // ==================== 四大上游源解析器 ====================
 
   function finalizeEntry(raw) {
@@ -976,6 +1258,7 @@
       ? Array.from(new Set(raw.pre.map((p) => String(p || '').trim()).filter(Boolean)))
       : [];
     const sectionTitle = normalizeCompact(raw.sectionTitle || '');
+    const secMeta = parseSectionMeta(sectionTitle);
     const category = inferCategory(code, raw.typeHint, apiNo, `${name} ${desc} ${memo}`);
     const { period, isLimitedTime } = inferPeriodAndLimited(code, name, desc, memo, sectionTitle, rawPrefix);
     const maps = extractMapCodes(desc, raw.memo2 || memo, raw.rawMemo || '', category);
@@ -1001,6 +1284,12 @@
       isConversion: scrapInfo.isConversion,
       inLatest: Boolean(raw.inLatest),
       sectionTitle,
+      cleanSectionTitle: secMeta.cleanSectionTitle,
+      dateRangeText: secMeta.dateRangeText,
+      endDate: secMeta.endDate,
+      sectionDate: secMeta.sectionDate,
+      sectionOrder: typeof raw.sectionOrder === 'number' ? raw.sectionOrder : null,
+      wikiOrder: typeof raw.wikiOrder === 'number' ? raw.wikiOrder : null,
       sources: Array.isArray(raw.sources) ? Array.from(new Set(raw.sources)) : raw.source ? [raw.source] : [],
     };
     entry.key = makeEntryKey(entry);
@@ -1112,6 +1401,8 @@
     const { tables } = parseBalancedQuestTables(wikitext);
     const entries = [];
     const editingMap = new Map();
+    const sectionOrderMap = new Map();
+    let wikiOrderSeq = 0;
 
     tables.forEach((tbl) => {
       const p = tbl.params || {};
@@ -1133,6 +1424,13 @@
         editingMap.get(key).pendingCount += 1;
         return;
       }
+
+      if (!sectionOrderMap.has(secTitle)) {
+        sectionOrderMap.set(secTitle, sectionOrderMap.size);
+      }
+      const sectionOrder = sectionOrderMap.get(secTitle);
+      const wikiOrder = wikiOrderSeq;
+      wikiOrderSeq += 1;
 
       const pre = [];
       ['前置', '前置2', '前置3', '前置4'].forEach((pk) => {
@@ -1163,6 +1461,8 @@
           pre,
           typeHint: p['type'] || '',
           sectionTitle: secTitle,
+          sectionOrder,
+          wikiOrder,
           inLatest: true,
           source: 'kcwiki_latest',
         })
@@ -1326,6 +1626,13 @@
   function hydrateSyncState(raw) {
     const base = createEmptySyncState();
     const bundled = getBundledLatestSnapshot();
+    const rawVersion = raw && typeof raw === 'object' ? Number(raw.version || 1) : 0;
+    const rawCatalog = {};
+    if (raw && raw.catalogById && typeof raw.catalogById === 'object') {
+      Object.keys(raw.catalogById).forEach((k) => {
+        if (raw.catalogById[k]) rawCatalog[k] = enrichEntryMeta(raw.catalogById[k]);
+      });
+    }
     const normalized =
       raw && typeof raw === 'object'
         ? {
@@ -1336,8 +1643,8 @@
             primarySource: raw.primarySource || null,
             primarySourceLabel: String(raw.primarySourceLabel || ''),
             sources: Array.isArray(raw.sources) ? raw.sources : [],
-            catalogById: raw.catalogById && typeof raw.catalogById === 'object' ? { ...raw.catalogById } : {},
-            latestEntries: Array.isArray(raw.latestEntries) ? raw.latestEntries.slice() : [],
+            catalogById: rawCatalog,
+            latestEntries: Array.isArray(raw.latestEntries) ? raw.latestEntries.map(enrichEntryMeta) : [],
             editingSections: Array.isArray(raw.editingSections) ? raw.editingSections.slice() : [],
             warnings: Array.isArray(raw.warnings) ? raw.warnings.slice() : [],
             stats: raw.stats && typeof raw.stats === 'object' ? { ...base.stats, ...raw.stats } : { ...base.stats },
@@ -1360,11 +1667,12 @@
       const prevSources = normalized.sources.filter((s) => s && s.id !== 'kcwiki_latest');
       return {
         ...normalized,
+        version: SCHEMA_VERSION,
         syncedAt: bundled.syncedAt,
         primarySource: normalized.primarySource || 'bundled_latest',
         primarySourceLabel: normalized.primarySourceLabel
-          ? `${normalized.primarySourceLabel} + 内置最新(12-20)`
-          : '内置最新快照 (2026-12-20)',
+          ? `${normalized.primarySourceLabel} + 内置最新(12-25)`
+          : '内置最新快照 (2026-12-25)',
         sources: [
           ...prevSources,
           {
@@ -1384,6 +1692,42 @@
           limited: limitedCount,
           editingPending: 0,
         },
+      };
+    }
+
+    // 升级旧版 v1 缓存：补齐最新条目的 wikiOrder / sectionOrder / 截止日期，确保用户免重拉即恢复正确顺序
+    if (raw && rawVersion < SCHEMA_VERSION && normalized.syncedAt > 0) {
+      const bundledById = bundled.catalogById || {};
+      const bundledByCode = {};
+      bundled.latestEntries.forEach((be) => {
+        if (be.code) bundledByCode[be.code.toUpperCase()] = be;
+      });
+      const upgradeEntry = (e) => {
+        const hit =
+          (e.api_no && bundledById[e.api_no]) ||
+          (e.code && bundledByCode[String(e.code).trim().toUpperCase()]) ||
+          null;
+        if (!hit) return enrichEntryMeta(e);
+        return enrichEntryMeta({
+          ...e,
+          sectionTitle: e.sectionTitle || hit.sectionTitle,
+          sectionOrder: typeof e.sectionOrder === 'number' ? e.sectionOrder : hit.sectionOrder,
+          wikiOrder: typeof e.wikiOrder === 'number' ? e.wikiOrder : hit.wikiOrder,
+          dateRangeText: e.dateRangeText || hit.dateRangeText,
+          endDate: e.endDate || hit.endDate,
+          sectionDate: e.sectionDate || hit.sectionDate,
+          cleanSectionTitle: e.cleanSectionTitle || hit.cleanSectionTitle,
+        });
+      };
+      const upgradedCatalog = {};
+      Object.keys(normalized.catalogById).forEach((k) => {
+        upgradedCatalog[k] = upgradeEntry(normalized.catalogById[k]);
+      });
+      return {
+        ...normalized,
+        version: SCHEMA_VERSION,
+        catalogById: upgradedCatalog,
+        latestEntries: normalized.latestEntries.map(upgradeEntry),
       };
     }
 
@@ -1414,8 +1758,11 @@
   }
 
   function mergeTwoEntries(base, overlay) {
-    if (!base) return { ...overlay };
-    if (!overlay) return { ...base };
+    if (!base) return enrichEntryMeta({ ...overlay });
+    if (!overlay) return enrichEntryMeta({ ...base });
+    const mergedSectionTitle = overlay.sectionTitle || base.sectionTitle || '';
+    const secMeta = parseSectionMeta(mergedSectionTitle);
+    const pickNum = (a, b) => (typeof a === 'number' ? a : typeof b === 'number' ? b : null);
     return {
       ...base,
       api_no: overlay.api_no || base.api_no,
@@ -1435,7 +1782,13 @@
       hasPrepare: Boolean(base.hasPrepare || overlay.hasPrepare),
       isConversion: Boolean(base.isConversion || overlay.isConversion),
       inLatest: Boolean(base.inLatest || overlay.inLatest),
-      sectionTitle: overlay.sectionTitle || base.sectionTitle || '',
+      sectionTitle: mergedSectionTitle,
+      cleanSectionTitle: overlay.cleanSectionTitle || base.cleanSectionTitle || secMeta.cleanSectionTitle,
+      dateRangeText: overlay.dateRangeText || base.dateRangeText || secMeta.dateRangeText,
+      endDate: overlay.endDate || base.endDate || secMeta.endDate,
+      sectionDate: Number(overlay.sectionDate || 0) || Number(base.sectionDate || 0) || secMeta.sectionDate,
+      sectionOrder: pickNum(overlay.sectionOrder, base.sectionOrder),
+      wikiOrder: pickNum(overlay.wikiOrder, base.wikiOrder),
       sources: Array.from(new Set([...(base.sources || []), ...(overlay.sources || [])])),
       key: makeEntryKey({
         api_no: overlay.api_no || base.api_no,
@@ -1564,6 +1917,7 @@
       });
 
       const unkeyedLatest = [];
+      const wikiOrderedKeys = [];
       ((wikiPack && wikiPack.entries) || []).forEach((we) => {
         let targetId = we.api_no;
         if (!targetId && we.code && codeToId[we.code.toUpperCase()]) {
@@ -1576,12 +1930,18 @@
           targetId = titleToId[normalizeTitle(we.name)];
         }
         if (targetId) {
-          // 保留 kcQuests 的结构化清洗 desc/memo，同时补入百科日文名、分节与 inLatest
+          // 保留 kcQuests 的结构化清洗 desc/memo，同时补入百科日文名、分节、顺序、截止日期与 inLatest
           const base = catalogById[targetId];
           const merged = base ? mergeTwoEntries(we, base) : { ...we, api_no: targetId };
           merged.inLatest = true;
           merged.jpName = we.jpName || merged.jpName;
           merged.sectionTitle = we.sectionTitle || merged.sectionTitle;
+          merged.cleanSectionTitle = we.cleanSectionTitle || merged.cleanSectionTitle;
+          merged.dateRangeText = we.dateRangeText || merged.dateRangeText;
+          merged.endDate = we.endDate || merged.endDate;
+          merged.sectionDate = we.sectionDate || merged.sectionDate;
+          merged.sectionOrder = typeof we.sectionOrder === 'number' ? we.sectionOrder : merged.sectionOrder;
+          merged.wikiOrder = typeof we.wikiOrder === 'number' ? we.wikiOrder : merged.wikiOrder;
           merged.isLimitedTime = Boolean(we.isLimitedTime || merged.isLimitedTime);
           if (base && we.reward && /[油弹钢铝]\d/.test(we.reward) && !/[油弹钢铝]\d/.test(merged.reward || '')) {
             merged.reward = we.reward;
@@ -1589,8 +1949,10 @@
           merged.sources = Array.from(new Set([...(merged.sources || []), ...(we.sources || [])]));
           merged.key = makeEntryKey(merged);
           indexEntry(merged);
+          wikiOrderedKeys.push(merged.key);
         } else {
           unkeyedLatest.push(we);
+          wikiOrderedKeys.push(we.key);
         }
       });
 
@@ -1607,11 +1969,24 @@
         warnings.push('GitHub 任务库均不可达，已仅同步国内直连的舰娘百科「最新任务」。');
       }
 
+      // 优先保持舰娘百科「任务/最新任务」的分节与任务链原序，再追加仅在 kcquests_new 中出现的条目
       const latestByKey = new Map();
+      const catalogByKey = {};
       Object.values(catalogById).forEach((e) => {
-        if (e.inLatest) latestByKey.set(e.key, e);
+        catalogByKey[e.key] = e;
       });
-      unkeyedLatest.forEach((e) => latestByKey.set(e.key, e));
+      unkeyedLatest.forEach((e) => {
+        catalogByKey[e.key] = e;
+      });
+      wikiOrderedKeys.forEach((k) => {
+        if (catalogByKey[k]) latestByKey.set(k, catalogByKey[k]);
+      });
+      Object.values(catalogById).forEach((e) => {
+        if (e.inLatest && !latestByKey.has(e.key)) latestByKey.set(e.key, e);
+      });
+      unkeyedLatest.forEach((e) => {
+        if (!latestByKey.has(e.key)) latestByKey.set(e.key, e);
+      });
       const latestEntries = Array.from(latestByKey.values());
 
       const editingSections = (wikiPack && wikiPack.editingSections) || [];
@@ -1821,11 +2196,12 @@
     });
 
     out.sort((a, b) => {
+      if (a.isLimitedTime !== b.isLimitedTime) return a.isLimitedTime ? -1 : 1;
       const rank = (s) => (s === 'active' ? 0 : s === 'unlocked' ? 1 : 2);
       const ra = rank(a.liveStatus);
       const rb = rank(b.liveStatus);
       if (ra !== rb) return ra - rb;
-      return (b.api_no || 0) - (a.api_no || 0);
+      return compareByNaturalOrder(a, b);
     });
     return out;
   }
@@ -1856,11 +2232,157 @@
       reward: entry.reward || '（见原任务说明）',
       note: `[在线同步解析·待核对] ${entry.desc || ''}${entry.memo ? ' ｜ ' + entry.memo : ''}`,
       isSynced: true,
+      isLimitedTime: Boolean(entry.isLimitedTime),
+      dateRangeText: entry.dateRangeText || '',
+      endDate: entry.endDate || null,
+      expiryInfo: entry.expiryInfo || null,
       needsVerify: true,
     };
   }
 
-  function buildSyncedCatalogView(syncState, rawQuests, observedQuests) {
+  function buildGroupedSyncSections(entries, nowMs) {
+    const groupsMap = new Map();
+
+    const getGroupKeyAndMeta = (e) => {
+      if (e.isLimitedTime) {
+        const cleanTitle = e.cleanSectionTitle || parseSectionMeta(e.sectionTitle || '').cleanSectionTitle;
+        if (cleanTitle) {
+          return {
+            id: `lim_sec:${cleanTitle}`,
+            kind: 'limited',
+            title: cleanTitle,
+            dateRangeText: e.dateRangeText || '',
+            endDate: e.endDate || null,
+            sectionDate: Number(e.sectionDate || 0),
+            sectionOrder: typeof e.sectionOrder === 'number' ? e.sectionOrder : 999,
+            ym: parseCodeSortKey(e.code).ym || 0,
+            hasInLatest: Boolean(e.inLatest),
+          };
+        }
+        const kc = parseCodeSortKey(e.code);
+        if (kc.hasYm) {
+          const yy = Math.floor(kc.ym / 100);
+          const mm = kc.ym % 100;
+          return {
+            id: `lim_ym:${kc.ym}`,
+            kind: 'limited',
+            title: `20${pad2(yy)}年${mm}月限时任务`,
+            dateRangeText: '',
+            endDate: null,
+            sectionDate: (2000 + yy) * 10000 + mm * 100,
+            sectionOrder: 999,
+            ym: kc.ym,
+            hasInLatest: Boolean(e.inLatest),
+          };
+        }
+        return {
+          id: 'lim_other',
+          kind: 'limited',
+          title: '其他期间限定 / 季节任务',
+          dateRangeText: e.dateRangeText || '',
+          endDate: e.endDate || null,
+          sectionDate: Number(e.sectionDate || 0),
+          sectionOrder: 999,
+          ym: 0,
+          hasInLatest: Boolean(e.inLatest),
+        };
+      }
+
+      const cleanTitle = e.cleanSectionTitle || parseSectionMeta(e.sectionTitle || '').cleanSectionTitle;
+      if (cleanTitle) {
+        return {
+          id: `perm_sec:${cleanTitle}`,
+          kind: 'permanent',
+          title: cleanTitle,
+          dateRangeText: e.dateRangeText || '',
+          endDate: null,
+          sectionDate: Number(e.sectionDate || 0),
+          sectionOrder: typeof e.sectionOrder === 'number' ? e.sectionOrder : 999,
+          ym: 0,
+          hasInLatest: Boolean(e.inLatest),
+        };
+      }
+      if (e.isUncataloged) {
+        return {
+          id: 'live_uncataloged',
+          kind: 'live',
+          title: '游戏内新发现（内置库未收录）',
+          dateRangeText: '',
+          endDate: null,
+          sectionDate: 0,
+          sectionOrder: 500,
+          ym: 0,
+          hasInLatest: false,
+        };
+      }
+      if (e.inLatest) {
+        return {
+          id: 'perm_latest_other',
+          kind: 'permanent',
+          title: '近期常驻新任务',
+          dateRangeText: '',
+          endDate: null,
+          sectionDate: 0,
+          sectionOrder: 800,
+          ym: 0,
+          hasInLatest: true,
+        };
+      }
+      return {
+        id: 'pinned_other',
+        kind: 'pinned',
+        title: '已加入统筹的其他任务',
+        dateRangeText: '',
+        endDate: null,
+        sectionDate: 0,
+        sectionOrder: 950,
+        ym: 0,
+        hasInLatest: false,
+      };
+    };
+
+    (entries || []).forEach((e) => {
+      const meta = getGroupKeyAndMeta(e);
+      if (!groupsMap.has(meta.id)) {
+        groupsMap.set(meta.id, { ...meta, items: [] });
+      }
+      const g = groupsMap.get(meta.id);
+      g.items.push(e);
+      if (e.inLatest) g.hasInLatest = true;
+      if (typeof e.sectionOrder === 'number' && e.sectionOrder < g.sectionOrder) g.sectionOrder = e.sectionOrder;
+      if (Number(e.sectionDate || 0) > g.sectionDate) g.sectionDate = Number(e.sectionDate || 0);
+      if (!g.dateRangeText && e.dateRangeText) g.dateRangeText = e.dateRangeText;
+      if (!g.endDate && e.endDate) g.endDate = e.endDate;
+    });
+
+    const kindRank = { limited: 0, live: 1, permanent: 2, pinned: 3 };
+    const groups = Array.from(groupsMap.values()).map((g) => {
+      const orderedItems = orderByPrerequisiteChain(g.items);
+      const expiryInfo = g.kind === 'limited' ? computeExpiryInfo(g.endDate, g.dateRangeText, true, nowMs) : null;
+      return {
+        ...g,
+        items: orderedItems,
+        expiryInfo,
+        hasChain: orderedItems.some((it) => it.chainTotal >= 2),
+      };
+    });
+
+    groups.sort((a, b) => {
+      const ka = kindRank[a.kind] !== undefined ? kindRank[a.kind] : 9;
+      const kb = kindRank[b.kind] !== undefined ? kindRank[b.kind] : 9;
+      if (ka !== kb) return ka - kb;
+      if (a.hasInLatest !== b.hasInLatest) return a.hasInLatest ? -1 : 1;
+      if (a.sectionOrder !== b.sectionOrder) return a.sectionOrder - b.sectionOrder;
+      if (a.sectionDate !== b.sectionDate) return b.sectionDate - a.sectionDate;
+      if (a.ym !== b.ym) return b.ym - a.ym;
+      return String(a.title).localeCompare(String(b.title));
+    });
+
+    return groups;
+  }
+
+  function buildSyncedCatalogView(syncState, rawQuests, observedQuests, nowMsOverride) {
+    const nowMs = nowMsOverride || Date.now();
     const state = hydrateSyncState(syncState);
     const known = buildKnownQuestIndex();
     const liveMap = collectLiveQuestMap(rawQuests, observedQuests);
@@ -1872,11 +2394,13 @@
     const addedFactorySet = new Set(state.addedFactoryKeys);
     const pinnedSortieSet = new Set(state.pinnedSortieKeys);
 
-    const decorate = (entry) => {
+    const decorate = (rawEntry) => {
+      const entry = enrichEntryMeta(rawEntry);
       let live = entry.api_no ? liveMap[entry.api_no] : null;
       if (!live && entry.jpName) live = liveByJp[normalizeTitle(entry.jpName)] || null;
       const inBuiltin = isInBuiltinCatalog(entry, known);
       const inBuiltinFac = isInBuiltinFactory(entry, known);
+      const expiryInfo = computeExpiryInfo(entry.endDate, entry.dateRangeText, entry.isLimitedTime, nowMs);
       return {
         ...entry,
         api_no: entry.api_no || (live && live.api_no) || null,
@@ -1884,6 +2408,7 @@
         liveStatus: live ? live.status : entry.liveStatus || 'unknown',
         claimed: Boolean(live && live.claimed),
         progressText: (live && live.progressText) || entry.progressText || '',
+        expiryInfo,
         isBuiltin: inBuiltin,
         inBuiltinFactory: inBuiltinFac,
         inPlannerBuiltin: Boolean(entry.api_no && known.plannerIds.has(Number(entry.api_no))),
@@ -1901,38 +2426,58 @@
     const uncatalogedLive = detectUncatalogedLiveQuests(rawQuests, observedQuests, state).map(decorate);
     const mergedMap = new Map();
 
-    Object.values(state.catalogById).forEach((e) => mergedMap.set(e.key, decorate(e)));
+    // 优先录入 latestEntries（保持百科原序），再补全 catalogById 与 uncatalogedLive
     (state.latestEntries || []).forEach((e) => {
-      if (!mergedMap.has(e.key)) mergedMap.set(e.key, decorate(e));
+      const dec = decorate(e);
+      mergedMap.set(dec.key, dec);
+    });
+    Object.values(state.catalogById).forEach((e) => {
+      const dec = decorate(e);
+      if (!mergedMap.has(dec.key)) mergedMap.set(dec.key, dec);
     });
     uncatalogedLive.forEach((e) => {
       if (!mergedMap.has(e.key)) mergedMap.set(e.key, e);
     });
 
     const allEntries = Array.from(mergedMap.values());
-    const statusRank = (s) => (s === 'active' ? 0 : s === 'unlocked' ? 1 : s === 'completed' ? 3 : 2);
-    const sortEntries = (list) =>
-      list.slice().sort((a, b) => {
-        const ra = statusRank(a.liveStatus);
-        const rb = statusRank(b.liveStatus);
-        if (ra !== rb) return ra - rb;
-        if (a.isUncataloged !== b.isUncataloged) return a.isUncataloged ? -1 : 1;
-        if (a.inLatest !== b.inLatest) return a.inLatest ? -1 : 1;
-        if (a.isLimitedTime !== b.isLimitedTime) return a.isLimitedTime ? -1 : 1;
-        return (b.api_no || 0) - (a.api_no || 0);
-      });
 
-    const latestQuests = sortEntries(allEntries.filter((e) => e.inLatest));
-    const limitedQuests = sortEntries(allEntries.filter((e) => e.isLimitedTime));
+    // 1. 构建按「限时分节置顶 → 游戏内未收录 → 常驻新更新分节（新日期在前）」分组、组内严格按前置链正序的视图
+    const latestPool = allEntries.filter((e) => e.inLatest);
+    const latestSections = buildGroupedSyncSections(latestPool, nowMs);
+    const latestQuests = latestSections.reduce((acc, g) => acc.concat(g.items), []);
+
+    const limitedPool = allEntries.filter((e) => e.isLimitedTime);
+    const limitedSections = buildGroupedSyncSections(limitedPool, nowMs);
+    const limitedQuests = limitedSections.reduce((acc, g) => acc.concat(g.items), []);
+
     const smartMap = new Map();
-    [...uncatalogedLive, ...latestQuests, ...allEntries.filter((e) => e.addedToFactory || e.pinnedToSortie)].forEach((e) => {
+    [...latestPool, ...uncatalogedLive, ...allEntries.filter((e) => e.addedToFactory || e.pinnedToSortie)].forEach((e) => {
       smartMap.set(e.key, e);
     });
-    const smartQuests = sortEntries(Array.from(smartMap.values()));
+    const smartSections = buildGroupedSyncSections(Array.from(smartMap.values()), nowMs);
+    const smartQuests = smartSections.reduce((acc, g) => acc.concat(g.items), []);
+
+    // 全量库：最新/限时/未收录按分组正序排在最前，其余历史任务按代号/ID 归类
+    const smartKeySet = new Set(smartQuests.map((e) => e.key));
+    const restLimited = limitedQuests.filter((e) => !smartKeySet.has(e.key));
+    const restLimitedSet = new Set(restLimited.map((e) => e.key));
+    const restPermanent = allEntries
+      .filter((e) => !smartKeySet.has(e.key) && !restLimitedSet.has(e.key))
+      .sort((a, b) => (Number(b.api_no || 0) - Number(a.api_no || 0)) || compareByNaturalOrder(a, b));
+    const allSyncedQuests = [...smartQuests, ...restLimited, ...restPermanent];
+
+    // 用带链号的最新装饰对象回写 byKey，确保出击统筹/详情页也能拿到 chainStep 与 expiryInfo
+    const enrichedByKey = new Map(mergedMap);
+    smartQuests.forEach((e) => enrichedByKey.set(e.key, e));
+    limitedQuests.forEach((e) => {
+      if (!enrichedByKey.has(e.key) || !enrichedByKey.get(e.key).chainTotal) {
+        enrichedByKey.set(e.key, e);
+      }
+    });
 
     const extraFactoryQuests = [];
     state.addedFactoryKeys.forEach((k) => {
-      const entry = mergedMap.get(k);
+      const entry = enrichedByKey.get(k);
       if (!entry) return;
       const fq = toFactoryScrapQuest(entry);
       if (fq) extraFactoryQuests.push(fq);
@@ -1945,7 +2490,7 @@
       plannerCandidatesByMap[mapCode].push(entry);
     };
     const plannerCandidateSet = new Map();
-    allEntries.forEach((e) => {
+    Array.from(enrichedByKey.values()).forEach((e) => {
       if (e.inPlannerBuiltin || e.claimed || e.liveStatus === 'completed') return;
       const eligible =
         (e.isUncataloged && (e.liveStatus === 'active' || e.liveStatus === 'unlocked')) ||
@@ -1960,25 +2505,34 @@
         plannerCandidateSet.set(e.key, e);
       }
     });
+    // 每张海图内：限时任务绝对置顶，保持各分节已算好的前置链步骤号并按自然序正排
     Object.keys(plannerCandidatesByMap).forEach((mc) => {
-      plannerCandidatesByMap[mc] = sortEntries(plannerCandidatesByMap[mc]);
+      const list = plannerCandidatesByMap[mc];
+      const lim = list.filter((e) => e.isLimitedTime).sort(compareByNaturalOrder);
+      const perm = list.filter((e) => !e.isLimitedTime).sort(compareByNaturalOrder);
+      plannerCandidatesByMap[mc] = [...lim, ...perm];
     });
 
     const editingPending = (state.editingSections || []).reduce((s, sec) => s + (sec.pendingCount || 0), 0);
+    const latestLimitedCount = latestQuests.filter((e) => e.isLimitedTime && e.liveStatus !== 'completed').length;
 
     return {
       state,
       uncatalogedLive,
       latestQuests,
+      latestSections,
       limitedQuests,
+      limitedSections,
       smartQuests,
-      allSyncedQuests: sortEntries(allEntries),
+      smartSections,
+      allSyncedQuests,
       extraFactoryQuests,
       plannerCandidatesByMap,
       plannerCandidates: Array.from(plannerCandidateSet.values()),
       editingSections: state.editingSections || [],
       editingPending,
-      byKey: mergedMap,
+      latestLimitedCount,
+      byKey: enrichedByKey,
       badgeCount: uncatalogedLive.filter((e) => e.liveStatus !== 'completed').length,
     };
   }
@@ -2012,6 +2566,12 @@
     syncOnlineQuests,
     detectUncatalogedLiveQuests,
     toFactoryScrapQuest,
+    parseSectionMeta,
+    computeExpiryInfo,
+    parseCodeSortKey,
+    compareByNaturalOrder,
+    orderByPrerequisiteChain,
+    buildGroupedSyncSections,
     buildSyncedCatalogView,
     formatSyncTime,
   };

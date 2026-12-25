@@ -1395,14 +1395,20 @@ const makeMockFetcher = (failSet) => (url) => {
   const compactCheck = QuestSync.compactSyncStateForStorage(rOk.state);
   assert(compactCheck.catalogById[1172] && !compactCheck.catalogById[854], '精简存储应保留最新/未收录任务并剔除非最新常驻任务');
 
-  // 6b. 校验内置 2026-12-20 舰娘百科最新任务快照（4 条圣诞限时 + 冬季大演习 + 时津风改二 + F144）
+  // 6b. 校验内置 2026-12-25 舰娘百科最新任务快照（真实 ID 962~965 / 314 / 1054 / 1172 + 分节与任务链正序 + 截止倒计时）
   const bundledHydrated = QuestSync.hydrateSyncState(null);
-  assert.strictEqual(bundledHydrated.latestEntries.length, 7, '内置 2026-12-20 最新任务快照应包含 7 条任务');
-  assert.strictEqual(bundledHydrated.editingSections.length, 0, '2026-12-20 快照应无未填占位');
+  assert.strictEqual(bundledHydrated.version, 2);
+  assert.strictEqual(bundledHydrated.latestEntries.length, 7, '内置 2026-12-25 最新任务快照应包含 7 条任务');
+  assert.strictEqual(bundledHydrated.editingSections.length, 0, '2026-12-25 快照应无未填占位');
   const bMapByCode = {};
   bundledHydrated.latestEntries.forEach((e) => {
     bMapByCode[e.code] = e;
   });
+  assert.strictEqual(bMapByCode['2612B1'].api_no, 962);
+  assert.strictEqual(bMapByCode['2612B2'].api_no, 963);
+  assert.strictEqual(bMapByCode['2612B3'].api_no, 964);
+  assert.strictEqual(bMapByCode['2612B4'].api_no, 965);
+  assert.strictEqual(bMapByCode['2612B1'].endDate, '2026-12-27');
   assert.deepStrictEqual(bMapByCode['2612B1'].maps, ['1-2', '1-3']);
   assert.strictEqual(bMapByCode['2612B1'].isLimitedTime, true);
   assert.deepStrictEqual(bMapByCode['2612B2'].maps, ['2-2', '2-3', '2-4']);
@@ -1411,21 +1417,110 @@ const makeMockFetcher = (failSet) => (url) => {
   assert.strictEqual(bMapByCode.Cs2.api_no, 314);
   assert.strictEqual(bMapByCode.Cs2.category, 'exercise');
   assert.strictEqual(bMapByCode.Cs2.isLimitedTime, true);
+  assert.strictEqual(bMapByCode.B219.api_no, 1054);
   assert.deepStrictEqual(bMapByCode.B219.maps, ['1-4', '2-5', '5-3', '5-4', '7-4']);
   assert.strictEqual(bMapByCode.B219.isLimitedTime, false);
   assert.strictEqual(bMapByCode.F144.api_no, 1172);
   assert.deepStrictEqual(bMapByCode.F144.pre, ['Fd5', 'F97']);
-  // 按日文任务名匹配尚无 api_no 的圣诞限时与时津风改二任务
+
+  // 校验分节顺序、链式步骤号（绝不倒排为 B4→B3→B2→B1，且 12/18 B219 排在 11/11 F144 前）与明日截止倒计时
+  const dec26Now = Date.UTC(2026, 11, 25, 16, 49, 0); // 2026-12-26 00:49 CST
+  const bundledView = QuestSync.buildSyncedCatalogView(
+    { ...bundledHydrated, pinnedSortieKeys: [bMapByCode.B219.key] },
+    {},
+    {},
+    dec26Now
+  );
+  assert.deepStrictEqual(
+    bundledView.smartQuests.map((q) => q.code),
+    ['2612B1', '2612B2', '2612B3', '2612B4', 'Cs2', 'B219', 'F144'],
+    '最新任务应严格按「限时分节前置链正序 → 冬季大演习 → 12/18常驻 → 11/11常驻」排列'
+  );
+  assert.strictEqual(bundledView.smartSections.length, 4);
+  assert.strictEqual(bundledView.smartSections[0].kind, 'limited');
+  assert.strictEqual(bundledView.smartSections[0].title, '2026年圣诞限时任务');
+  assert.strictEqual(bundledView.smartSections[0].hasChain, true);
+  assert.strictEqual(bundledView.smartSections[0].expiryInfo.state, 'tomorrow', '12/26 看 12/27 应标为明日截止');
+  assert.strictEqual(bundledView.smartSections[0].expiryInfo.urgency, 'danger');
+  assert.deepStrictEqual(
+    bundledView.smartSections[0].items.map((x) => `${x.chainStep}/${x.chainTotal}`),
+    ['1/4', '2/4', '3/4', '4/4'],
+    '圣诞 4 连任务应自动标出 1/4 ~ 4/4 步骤号'
+  );
+  assert.strictEqual(bundledView.smartSections[2].title, '2026年12月18日更新常驻任务');
+  assert.strictEqual(bundledView.smartSections[3].title, '2026年11月11日更新常驻任务');
+  assert.strictEqual(bundledView.latestLimitedCount, 5);
+  // 2-5 同时有圣诞 2612B4(限时) 与 B219(常驻)：限时必须排前且保留全局 4/4 链号
+  assert.deepStrictEqual(
+    bundledView.plannerCandidatesByMap['2-5'].map((x) => x.code),
+    ['2612B4', 'B219'],
+    '同海图内限时任务必须排在常驻新增任务之前'
+  );
+  assert.strictEqual(bundledView.plannerCandidatesByMap['2-5'][0].chainStep, 4);
+  assert.strictEqual(bundledView.plannerCandidatesByMap['2-5'][0].chainTotal, 4);
+
+  // 即使完全没有 wikiOrder、输入完全乱序，前置链拓扑排序也应恢复 B1→B2→B3→B4
+  const scrambled = [bMapByCode['2612B4'], bMapByCode['2612B2'], bMapByCode['2612B1'], bMapByCode['2612B3']].map((x) => ({
+    ...x,
+    wikiOrder: null,
+    sectionOrder: null,
+  }));
+  assert.deepStrictEqual(
+    QuestSync.orderByPrerequisiteChain(scrambled).map((x) => x.code),
+    ['2612B1', '2612B2', '2612B3', '2612B4'],
+    '无 wikiOrder 时也应按前置依赖链恢复正序'
+  );
+
+  // 校验旧版 v1 本地缓存自动升级 v2（模拟 12/26 00:40 同步的倒序无 wikiOrder 缓存）
+  const legacyV1State = {
+    version: 1,
+    syncedAt: dec26Now - 5 * 60 * 1000,
+    primarySource: 'kcquests_main',
+    primarySourceLabel: 'kcQuests',
+    catalogById: {
+      965: { ...bMapByCode['2612B4'], wikiOrder: null, sectionOrder: null, endDate: null, dateRangeText: '' },
+      964: { ...bMapByCode['2612B3'], wikiOrder: null, sectionOrder: null, endDate: null, dateRangeText: '' },
+      963: { ...bMapByCode['2612B2'], wikiOrder: null, sectionOrder: null, endDate: null, dateRangeText: '' },
+      962: { ...bMapByCode['2612B1'], wikiOrder: null, sectionOrder: null, endDate: null, dateRangeText: '' },
+      314: { ...bMapByCode.Cs2, wikiOrder: null, sectionOrder: null },
+      1172: { ...bMapByCode.F144, wikiOrder: null, sectionOrder: null },
+      1054: { ...bMapByCode.B219, wikiOrder: null, sectionOrder: null },
+    },
+    latestEntries: [
+      { ...bMapByCode.Cs2, wikiOrder: null, sectionOrder: null },
+      { ...bMapByCode['2612B4'], wikiOrder: null, sectionOrder: null, endDate: null },
+      { ...bMapByCode['2612B3'], wikiOrder: null, sectionOrder: null, endDate: null },
+      { ...bMapByCode['2612B2'], wikiOrder: null, sectionOrder: null, endDate: null },
+      { ...bMapByCode['2612B1'], wikiOrder: null, sectionOrder: null, endDate: null },
+      { ...bMapByCode.F144, wikiOrder: null, sectionOrder: null },
+      { ...bMapByCode.B219, wikiOrder: null, sectionOrder: null },
+    ],
+    editingSections: [],
+  };
+  const upgradedView = QuestSync.buildSyncedCatalogView(legacyV1State, {}, {}, dec26Now);
+  assert.deepStrictEqual(
+    upgradedView.smartQuests.map((q) => q.code),
+    ['2612B1', '2612B2', '2612B3', '2612B4', 'Cs2', 'B219', 'F144'],
+    '旧版 v1 缓存应自动升级 v2 并立刻恢复正确顺序'
+  );
+  assert.strictEqual(upgradedView.smartSections[0].endDate, '2026-12-27', 'v1 升级应补齐圣诞任务截止日');
+
+  // 校验截止倒计时边界（今日截止 / 已过期 / 常驻为 null）
+  assert.strictEqual(QuestSync.computeExpiryInfo('2026-12-27', '', true, Date.UTC(2026, 11, 27, 4, 0, 0)).state, 'today');
+  assert.strictEqual(QuestSync.computeExpiryInfo('2026-12-27', '', true, Date.UTC(2026, 11, 29, 4, 0, 0)).state, 'expired');
+  assert.strictEqual(QuestSync.computeExpiryInfo('2026-12-27', '', false, dec26Now), null);
+
+  // 按真实 api_no 匹配 2612B1(962) 与 B219(1054)
   const liveXmasMatch = QuestSync.detectUncatalogedLiveQuests(
     {},
     {
-      1180: { api_no: 1180, api_state: 2, api_category: 2, api_title: '【Xmas限定】Xmas健康偵察隊、抜錨です！', api_detail: '' },
-      1184: { api_no: 1184, api_state: 1, api_category: 2, api_title: '改装駆逐艦「時津風改二」、前線展開せよ！', api_detail: '' },
+      962: { api_no: 962, api_state: 2, api_category: 2, api_title: '【Xmas限定】Xmas健康偵察隊、抜錨です！', api_detail: '' },
+      1054: { api_no: 1054, api_state: 1, api_category: 2, api_title: '改装駆逐艦「時津風改二」、前線展開せよ！', api_detail: '' },
     },
     bundledHydrated
   );
-  assert.strictEqual(liveXmasMatch.find((u) => u.api_no === 1180).code, '2612B1', '应通过日文原名匹配 2612B1');
-  assert.strictEqual(liveXmasMatch.find((u) => u.api_no === 1184).code, 'B219', '应通过日文原名匹配 B219');
+  assert.strictEqual(liveXmasMatch[0].code, '2612B1', '未收录雷达中限时任务应排在常驻任务之前');
+  assert.strictEqual(liveXmasMatch[1].code, 'B219');
 
   // 7. AppView 同步与 UI 联动渲染测试
   const syncApp = new AppClass({

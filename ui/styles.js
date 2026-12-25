@@ -277,9 +277,16 @@
   color: #7d8590;
   white-space: nowrap;
 }
+.kcsp-map-count.limited {
+  color: #f778ba;
+  font-weight: 600;
+}
 .kcsp-map-item.selected .kcsp-map-count {
   color: #e3b341;
   font-weight: 600;
+}
+.kcsp-map-item.selected .kcsp-map-count.limited {
+  color: #ff9bce;
 }
 
 /* 右侧主内容画布（充足留白，最大阅读宽度舒适居中） */
@@ -1246,14 +1253,157 @@
   background: rgba(56, 139, 253, 0.24);
   color: #fff;
 }
+.kcsp-sync-map-pill.limited {
+  border-color: rgba(247, 120, 186, 0.45);
+  background: rgba(219, 97, 162, 0.16);
+  color: #ff9bce;
+}
+.kcsp-sync-map-pill.limited:hover {
+  background: rgba(219, 97, 162, 0.3);
+  color: #fff;
+}
 .kcsp-sync-tag-new {
   font-size: 10px;
   font-weight: 600;
   padding: 0 5px;
   border-radius: 4px;
-  background: rgba(219, 97, 162, 0.18);
-  color: #f778ba;
+  background: rgba(56, 139, 253, 0.16);
+  color: #79c0ff;
   flex-shrink: 0;
+}
+.kcsp-badge-limited {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #c93c7e;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: 0.2px;
+}
+.kcsp-badge-perm {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(56, 139, 253, 0.16);
+  color: #79c0ff;
+  flex-shrink: 0;
+}
+.kcsp-badge-expiry {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(247, 120, 186, 0.15);
+  color: #ff9bce;
+  border: 1px solid rgba(247, 120, 186, 0.32);
+  flex-shrink: 0;
+}
+.kcsp-badge-expiry.danger {
+  background: rgba(218, 54, 51, 0.24);
+  color: #ffa198;
+  border-color: rgba(248, 81, 73, 0.55);
+  font-weight: 700;
+}
+.kcsp-badge-expiry.warn {
+  background: rgba(210, 153, 34, 0.2);
+  color: #f0c674;
+  border-color: rgba(210, 153, 34, 0.45);
+}
+.kcsp-badge-expiry.muted {
+  background: rgba(110, 118, 129, 0.18);
+  color: #8b949e;
+  border-color: rgba(110, 118, 129, 0.3);
+}
+.kcsp-step-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #e6edf3;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.kcsp-step-pill.limited {
+  background: rgba(247, 120, 186, 0.22);
+  color: #ffb3d9;
+}
+.kcsp-sync-group {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 3px solid #6e7681;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: #101720;
+}
+.kcsp-sync-group.limited {
+  border-color: rgba(247, 120, 186, 0.28);
+  border-left: 3px solid #f778ba;
+}
+.kcsp-sync-group.permanent {
+  border-color: rgba(56, 139, 253, 0.22);
+  border-left: 3px solid #388bfd;
+}
+.kcsp-sync-group.live {
+  border-color: rgba(210, 153, 34, 0.28);
+  border-left: 3px solid #d29922;
+}
+.kcsp-sync-group-head {
+  padding: 7px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 12px;
+}
+.kcsp-sync-group.limited .kcsp-sync-group-head {
+  background: rgba(219, 97, 162, 0.11);
+}
+.kcsp-sync-group.permanent .kcsp-sync-group-head {
+  background: rgba(56, 139, 253, 0.08);
+}
+.kcsp-sync-group.live .kcsp-sync-group-head {
+  background: rgba(210, 153, 34, 0.09);
+}
+.kcsp-sync-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.12s;
+}
+.kcsp-sync-row:last-child {
+  border-bottom: none;
+}
+.kcsp-sync-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.kcsp-sync-row.limited:hover {
+  background: rgba(219, 97, 162, 0.06);
+}
+.kcsp-sync-row.done {
+  opacity: 0.55;
+}
+.kcsp-batch-qrow.limited {
+  border-left: 2px solid #f778ba;
+  padding-left: 7px;
+  background: rgba(219, 97, 162, 0.045);
+}
+.kcsp-text-btn.limited {
+  background: rgba(219, 97, 162, 0.18);
+  color: #ff9bce;
+  font-weight: 600;
+}
+.kcsp-text-btn.limited:hover {
+  background: rgba(219, 97, 162, 0.3);
+  color: #fff;
 }
 `;
 
