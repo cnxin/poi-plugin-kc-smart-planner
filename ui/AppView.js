@@ -3931,18 +3931,34 @@
           const capLimit = 120;
           const truncated = !useGrouped && !qLower && flatPool.length > capLimit;
           const visibleFlat = truncated ? flatPool.slice(0, capLimit) : flatPool;
-          const totalVisibleCount = useGrouped
-            ? visibleSections.reduce((s, g) => s + g.items.length, 0)
-            : visibleFlat.length;
+          const allVisibleItems = useGrouped
+            ? visibleSections.reduce((acc, g) => acc.concat(g.items), [])
+            : visibleFlat;
+          const totalVisibleCount = allVisibleItems.length;
+
+          // 右栏默认选中当前可见列表第一条（点击左栏任意任务即时切换，彻底释放纵向空间）
+          const activeEntry =
+            allVisibleItems.find((e) => e.key === this.state.expandedSyncKey) ||
+            allVisibleItems[0] ||
+            null;
 
           const wikiSrc = (state.sources || []).find((s) => s.id === 'kcwiki_latest');
-          const syncedTimeTxt = state.syncedAt ? QuestSync.formatSyncTime(state.syncedAt) : '尚未同步';
+          const syncedTimeTxt = state.syncedAt ? QuestSync.formatSyncTime(state.syncedAt) : '未同步';
 
           const formatScrapMini = (s) => {
             if (s.kind === 'any') return `任意×${s.count}${s.byAction ? '次' : ''}`;
             if (s.kind === 'specific') return `${s.label}×${s.count}`;
             const cm = Factory.SCRAP_CATEGORIES[s.key];
             return `${cm ? cm.label : s.key}×${s.count}`;
+          };
+
+          const formatRewardLines = (rewardText) => {
+            if (!rewardText) return [];
+            return String(rewardText)
+              .replace(/\s*(以下奖励[二三四]选一\s*[:：])/g, '\n$1')
+              .split('\n')
+              .map((s) => s.trim())
+              .filter(Boolean);
           };
 
           const liveBadge = (e) => {
@@ -3952,148 +3968,61 @@
             return null;
           };
 
-          const renderSyncQuestRow = (e, inGroupedCard) => {
-            const open = this.state.expandedSyncKey === e.key;
-            const catLabel = QuestSync.CATEGORY_LABELS[e.category] || '其他';
-            const wikiLink = e.code
-              ? `${e.inLatest ? QuestSync.KCWIKI_LATEST_PAGE_URL : QuestSync.KCWIKI_MAIN_PAGE_URL}#${encodeURIComponent(e.code)}`
-              : QuestSync.KCWIKI_LATEST_PAGE_URL;
-            const rewardSnippet = e.reward ? (e.reward.length > 52 ? `${e.reward.slice(0, 52)}…` : e.reward) : '';
-            const showRowExpiry =
-              e.isLimitedTime &&
-              e.expiryInfo &&
-              (!inGroupedCard || e.expiryInfo.urgency === 'danger' || e.expiryInfo.urgency === 'warn');
-
+          const renderCompactRow = (e, inGroupedCard) => {
+            const isSel = Boolean(activeEntry && activeEntry.key === e.key);
+            const cls = `${inGroupedCard ? 'kcsp-sync-row' : 'kcsp-sync-row-flat'} ${e.isLimitedTime ? 'limited' : ''} ${isSel ? 'selected' : ''} ${e.liveStatus === 'completed' ? 'done' : ''}`;
+            const showFlatType = !inGroupedCard;
             return h(
               'div',
               {
                 key: e.key,
-                className: `${inGroupedCard ? 'kcsp-sync-row' : 'kcsp-list-row'} ${e.isLimitedTime ? 'limited' : ''} ${e.liveStatus === 'completed' ? 'done' : ''}`,
-                style: inGroupedCard ? undefined : { flexDirection: 'column', alignItems: 'stretch', gap: '4px', cursor: 'pointer' },
-                onClick: () => this.setState({ expandedSyncKey: open ? null : e.key }),
+                className: cls,
+                title: `${e.code || ''} ${e.name}${e.jpName ? '\n' + e.jpName : ''}`,
+                onClick: () => this.setState({ expandedSyncKey: e.key }),
               },
               [
-                h('div', { key: 'top', style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' } }, [
-                  h('div', { key: 'l', style: { minWidth: 0, flex: 1 } }, [
-                    h('div', { key: 'r1', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' } }, [
-                      h('span', { key: 'ar', style: { color: '#7d8590', fontSize: '11px' } }, open ? '▾' : '▸'),
-                      e.chainTotal >= 2
-                        ? h(
-                            'span',
-                            {
-                              key: 'step',
-                              className: `kcsp-step-pill ${e.isLimitedTime ? 'limited' : ''}`,
-                              title: `任务链第 ${e.chainStep} / ${e.chainTotal} 步${e.chainPrevCodes && e.chainPrevCodes.length ? `（需先完成 ${e.chainPrevCodes.join('、')}）` : '（起始任务）'}`,
-                            },
-                            `${e.chainStep}/${e.chainTotal}`
-                          )
-                        : null,
-                      e.isLimitedTime
-                        ? h('span', { key: 'pb', className: 'kcsp-badge-limited' }, e.period === 'weekly' ? '⏳ 限时周常' : '⏳ 限时')
-                        : h('span', { key: 'pb', className: 'kcsp-badge-perm' }, QuestSync.PERIOD_LABELS[e.period] === '单次' ? '常驻' : (QuestSync.PERIOD_LABELS[e.period] || '常驻')),
-                      h('span', { key: 'cat', className: 'kcsp-tag', style: { fontSize: '10px', padding: '0 4px' } }, catLabel),
-                      e.code ? h('strong', { key: 'c', style: { color: e.isLimitedTime ? '#ff9bce' : '#79c0ff' } }, e.code) : null,
-                      e.api_no ? h('span', { key: 'id', style: { fontSize: '11px', color: '#7d8590' } }, `#${e.api_no}`) : null,
-                      h('strong', { key: 'n', style: { color: '#e6edf3' } }, e.name),
-                      showRowExpiry
-                        ? h('span', { key: 'ex', className: `kcsp-badge-expiry ${e.expiryInfo.urgency || ''}` }, e.expiryInfo.badgeText)
-                        : null,
-                      e.isUncataloged && !e.matched
-                        ? h('span', { key: 'um', className: 'kcsp-tag warn', style: { fontSize: '10px', padding: '0 4px' } }, '待百科更新')
-                        : null,
-                      liveBadge(e),
-                      e.progressText ? h('span', { key: 'pr', style: { fontSize: '11px', color: '#56d364' } }, e.progressText) : null,
-                    ]),
-                    h('div', { key: 'r2', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', marginTop: '3px', fontSize: '11.5px', color: '#8b949e' } }, [
-                      ...(e.maps || []).map((mc) =>
-                        h(
-                          'button',
-                          {
-                            key: `m_${mc}`,
-                            className: `kcsp-sync-map-pill ${e.isLimitedTime ? 'limited' : ''}`,
-                            title: `跳转到 ${mc} 配装模板`,
-                            onClick: (ev) => {
-                              if (ev && ev.stopPropagation) ev.stopPropagation();
-                              this.jumpToMapOrSyncDetail(mc, e.key);
-                            },
-                          },
-                          mc
-                        )
-                      ),
-                      ...(e.scraps || []).map((s, si) =>
-                        h('span', { key: `s_${si}`, style: { color: '#79c0ff', background: 'rgba(56,139,253,0.1)', padding: '0 5px', borderRadius: '4px', fontSize: '10.5px' } }, `拆:${formatScrapMini(s)}`)
-                      ),
-                      e.pre && e.pre.length > 0
-                        ? h('span', { key: 'pre', style: { fontSize: '10.5px', color: '#9da7b3' } }, `前置：${e.pre.join(' + ')}`)
-                        : null,
-                      e.isConversion
-                        ? h('span', { key: 'cv', className: 'kcsp-tag warn', style: { fontSize: '10px', padding: '0 4px' } }, '含装备/上交')
-                        : null,
-                      !open && rewardSnippet
-                        ? h('span', { key: 'rws', style: { fontSize: '10.5px', color: '#6e7681', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '340px' }, title: e.reward }, `奖：${rewardSnippet}`)
-                        : null,
-                    ]),
-                  ]),
-                  h('div', { key: 'r', style: { display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' } }, [
-                    e.canAddFactory
-                      ? h(
-                          'button',
-                          {
-                            key: 'af',
-                            className: `kcsp-text-btn ${e.addedToFactory ? 'warn' : ''}`,
-                            title: e.addedToFactory ? '从工厂拆装合并表移出' : '加入「任务统筹 -> 工厂拆装」参与合并去重（标记为待核对）',
-                            onClick: (ev) => {
-                              if (ev && ev.stopPropagation) ev.stopPropagation();
-                              this.toggleSyncedFactoryQuest(e);
-                            },
-                          },
-                          e.addedToFactory ? '移出工厂' : '+工厂拆装'
-                        )
-                      : null,
-                    e.canPinSortie
-                      ? h(
-                          'button',
-                          {
-                            key: 'ps',
-                            className: `kcsp-text-btn ${e.pinnedToSortie ? 'warn' : ''}`,
-                            title: e.pinnedToSortie ? '取消在任务统筹中的待核对标记' : `固定标记到「任务统筹 -> ${e.category === 'exercise' ? '演习' : '出击'}」`,
-                            onClick: (ev) => {
-                              if (ev && ev.stopPropagation) ev.stopPropagation();
-                              this.togglePinnedSortieQuest(e);
-                            },
-                          },
-                          e.pinnedToSortie ? '取消标记' : e.category === 'exercise' ? '标到演习' : '标到出击'
-                        )
-                      : null,
-                    h(
-                      'button',
-                      {
-                        key: 'wk',
-                        className: 'kcsp-text-btn',
-                        onClick: (ev) => {
-                          if (ev && ev.stopPropagation) ev.stopPropagation();
-                          openExternalUrl(wikiLink);
-                        },
+                h('div', { key: 'l', style: { display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0, flex: 1 } }, [
+                  e.chainTotal >= 2
+                    ? h('span', { key: 'step', className: `kcsp-step-pill ${e.isLimitedTime ? 'limited' : ''}` }, `${e.chainStep}/${e.chainTotal}`)
+                    : null,
+                  showFlatType
+                    ? e.isLimitedTime
+                      ? h('span', { key: 'pb', className: 'kcsp-badge-limited', style: { fontSize: '10px', padding: '0 4px' } }, '⏳限时')
+                      : h('span', { key: 'pb', className: 'kcsp-badge-perm', style: { fontSize: '10px', padding: '0 4px' } }, '常驻')
+                    : null,
+                  e.code
+                    ? h('strong', { key: 'c', style: { color: e.isLimitedTime ? '#ff9bce' : '#79c0ff', flexShrink: 0, fontSize: '11.5px' } }, e.code)
+                    : null,
+                  h(
+                    'span',
+                    {
+                      key: 'n',
+                      style: {
+                        color: isSel ? '#ffffff' : '#e6edf3',
+                        fontWeight: isSel ? 600 : 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       },
-                      '百科↗'
-                    ),
-                  ]),
+                    },
+                    e.name
+                  ),
                 ]),
-                open
-                  ? h('div', { key: 'det', className: 'kcsp-sync-detail', onClick: (ev) => ev && ev.stopPropagation && ev.stopPropagation() }, [
-                      e.jpName ? h('div', { key: 'jp' }, `日文原名：${e.jpName}`) : null,
-                      e.sectionTitle
-                        ? h('div', { key: 'sec', style: { color: e.isLimitedTime ? '#ff9bce' : '#79c0ff' } }, `所属分节：${e.sectionTitle}`)
-                        : null,
-                      e.desc ? h('div', { key: 'ds', style: { color: '#c9d1d9' } }, `任务说明：${e.desc}`) : null,
-                      e.memo ? h('div', { key: 'mm' }, `补充备注：${e.memo}`) : null,
-                      e.reward ? h('div', { key: 'rw', style: { color: '#56d364' } }, `任务奖励：${e.reward}`) : null,
-                      (e.resources || []).length > 0
-                        ? h('div', { key: 'rs', style: { color: '#e3b341' } }, `识别到的准备/消耗资材：${e.resources.map((r) => `${r.label}×${r.amount}`).join('、')}`)
-                        : null,
-                      h('div', { key: 'sr', style: { color: '#6e7681', fontSize: '11px' } }, `来源：${(e.sources || []).join(' + ') || '本地缓存'}（解析出的海域/废弃仅供统筹参考，请以原文编成要求为准）`),
-                    ])
-                  : null,
+                h('div', { key: 'r', style: { display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 } }, [
+                  liveBadge(e),
+                  ...(e.maps || []).slice(0, 3).map((mc) =>
+                    h('span', { key: `m_${mc}`, className: `kcsp-sync-map-pill ${e.isLimitedTime ? 'limited' : ''}`, style: { cursor: 'pointer', fontSize: '10px' } }, mc)
+                  ),
+                  (e.maps || []).length > 3
+                    ? h('span', { key: 'mm', style: { fontSize: '10px', color: '#8b949e' } }, `+${e.maps.length - 3}`)
+                    : null,
+                  (e.maps || []).length === 0 && (e.scraps || []).length > 0
+                    ? h('span', { key: 'sc', style: { fontSize: '10px', color: '#79c0ff' } }, `拆装`)
+                    : null,
+                  (e.maps || []).length === 0 && (e.scraps || []).length === 0 && e.category === 'exercise'
+                    ? h('span', { key: 'ex', style: { fontSize: '10px', color: '#56d364' } }, '演习')
+                    : null,
+                ]),
               ]
             );
           };
@@ -4101,48 +4030,164 @@
           const renderGroupCard = (sec) => {
             const headPill =
               sec.kind === 'limited'
-                ? h('span', { key: 'kp', className: 'kcsp-badge-limited' }, '⏳ 限时活动')
+                ? h('span', { key: 'kp', className: 'kcsp-badge-limited', style: { fontSize: '10px', padding: '0 5px' } }, '⏳ 限时')
                 : sec.kind === 'live'
-                ? h('span', { key: 'kp', className: 'kcsp-tag warn', style: { fontSize: '10.5px', padding: '1px 6px' } }, '游戏内未收录')
+                ? h('span', { key: 'kp', className: 'kcsp-tag warn', style: { fontSize: '10px', padding: '0 5px' } }, '未收录')
                 : sec.kind === 'pinned'
-                ? h('span', { key: 'kp', className: 'kcsp-tag', style: { fontSize: '10.5px', padding: '1px 6px' } }, '已加入统筹')
-                : h('span', { key: 'kp', className: 'kcsp-badge-perm' }, '📌 常驻更新');
+                ? h('span', { key: 'kp', className: 'kcsp-tag', style: { fontSize: '10px', padding: '0 5px' } }, '已标')
+                : h('span', { key: 'kp', className: 'kcsp-badge-perm', style: { fontSize: '10px', padding: '0 5px' } }, '📌 常驻');
 
             return h('div', { key: sec.id, className: `kcsp-sync-group ${sec.kind}` }, [
               h('div', { key: 'hd', className: 'kcsp-sync-group-head' }, [
-                h('div', { key: 'l', style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, [
+                h('div', { key: 'l', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', minWidth: 0 } }, [
                   headPill,
                   h('strong', { key: 'tt', style: { color: '#f0f6fc' } }, sec.title),
-                  sec.dateRangeText
-                    ? h('span', { key: 'dr', style: { fontSize: '11px', color: '#9da7b3' } }, sec.dateRangeText)
-                    : null,
-                  sec.expiryInfo && sec.expiryInfo.state !== 'unknown' && sec.expiryInfo.state !== 'open'
-                    ? h('span', { key: 'ex', className: `kcsp-badge-expiry ${sec.expiryInfo.urgency || ''}` }, sec.expiryInfo.shortText)
+                  sec.expiryInfo && sec.expiryInfo.state !== 'unknown'
+                    ? h('span', { key: 'ex', className: `kcsp-badge-expiry ${sec.expiryInfo.urgency || ''}`, style: { fontSize: '10px', padding: '0 5px' } }, sec.expiryInfo.shortText)
                     : null,
                 ]),
-                h(
-                  'span',
-                  { key: 'r', style: { fontSize: '11px', color: '#8b949e', flexShrink: 0 } },
-                  `共 ${sec.items.length} 项${sec.hasChain ? ' · 已按前置链正序排列' : ''}`
-                ),
+                h('span', { key: 'r', style: { fontSize: '10.5px', color: '#8b949e', flexShrink: 0 } }, `${sec.items.length}项${sec.hasChain ? '·链' : ''}`),
               ]),
+              h('div', { key: 'bd' }, sec.items.map((e) => renderCompactRow(e, true))),
+            ]);
+          };
+
+          const renderDetailPane = (e) => {
+            if (!e) {
+              return h('div', { style: { padding: '24px 8px', textAlign: 'center', color: '#7d8590', fontSize: '12px' } }, '点击左侧任意任务查看完整编成要求与奖励明细');
+            }
+            const catLabel = QuestSync.CATEGORY_LABELS[e.category] || '其他';
+            const wikiLink = e.code
+              ? `${e.inLatest ? QuestSync.KCWIKI_LATEST_PAGE_URL : QuestSync.KCWIKI_MAIN_PAGE_URL}#${encodeURIComponent(e.code)}`
+              : QuestSync.KCWIKI_LATEST_PAGE_URL;
+            const rewardLines = formatRewardLines(e.reward);
+
+            return h('div', { className: 'kcsp-sync-pane-card' }, [
+              // 顶部标签与标题
+              h('div', { key: 'hd' }, [
+                h('div', { key: 'tags', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', marginBottom: '4px' } }, [
+                  e.chainTotal >= 2
+                    ? h('span', { key: 'step', className: `kcsp-step-pill ${e.isLimitedTime ? 'limited' : ''}` }, `第 ${e.chainStep}/${e.chainTotal} 步`)
+                    : null,
+                  e.isLimitedTime
+                    ? h('span', { key: 'pb', className: 'kcsp-badge-limited' }, e.period === 'weekly' ? '⏳ 限时周常' : '⏳ 限时任务')
+                    : h('span', { key: 'pb', className: 'kcsp-badge-perm' }, QuestSync.PERIOD_LABELS[e.period] === '单次' ? '常驻任务' : (QuestSync.PERIOD_LABELS[e.period] || '常驻任务')),
+                  h('span', { key: 'cat', className: 'kcsp-tag', style: { fontSize: '10.5px', padding: '0 5px' } }, catLabel),
+                  e.code ? h('strong', { key: 'c', style: { color: e.isLimitedTime ? '#ff9bce' : '#79c0ff', fontSize: '12.5px' } }, e.code) : null,
+                  e.api_no ? h('span', { key: 'id', style: { fontSize: '11.5px', color: '#7d8590' } }, `#${e.api_no}`) : null,
+                  e.isLimitedTime && e.expiryInfo && e.expiryInfo.state !== 'unknown'
+                    ? h('span', { key: 'ex', className: `kcsp-badge-expiry ${e.expiryInfo.urgency || ''}` }, e.expiryInfo.shortText)
+                    : null,
+                  liveBadge(e),
+                  e.progressText ? h('span', { key: 'pr', style: { fontSize: '11px', color: '#56d364', fontWeight: 600 } }, e.progressText) : null,
+                  e.isUncataloged && !e.matched
+                    ? h('span', { key: 'um', className: 'kcsp-tag warn', style: { fontSize: '10px', padding: '0 4px' } }, '待百科更新')
+                    : null,
+                ]),
+                h('div', { key: 'nm', style: { fontSize: '14px', fontWeight: 700, color: '#f0f6fc', lineHeight: 1.35 } }, e.name),
+                e.jpName
+                  ? h('div', { key: 'jp', style: { fontSize: '11.5px', color: '#8b949e', marginTop: '2px' } }, e.jpName)
+                  : null,
+              ]),
+
+              // 操作行 + 快捷跳海图配装
+              h('div', { key: 'ops', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' } }, [
+                ...(e.maps || []).map((mc) =>
+                  h(
+                    'button',
+                    {
+                      key: `m_${mc}`,
+                      className: `kcsp-sync-map-pill ${e.isLimitedTime ? 'limited' : ''}`,
+                      style: { padding: '2px 7px', fontSize: '11px' },
+                      title: `跳转到 ${mc} 配装模板`,
+                      onClick: () => this.jumpToMapOrSyncDetail(mc, e.key),
+                    },
+                    `${mc} 配装↗`
+                  )
+                ),
+                e.canAddFactory
+                  ? h(
+                      'button',
+                      {
+                        key: 'af',
+                        className: `kcsp-text-btn ${e.addedToFactory ? 'warn' : ''}`,
+                        onClick: () => this.toggleSyncedFactoryQuest(e),
+                      },
+                      e.addedToFactory ? '移出工厂拆装' : '+ 加入工厂拆装'
+                    )
+                  : null,
+                e.canPinSortie
+                  ? h(
+                      'button',
+                      {
+                        key: 'ps',
+                        className: `kcsp-text-btn ${e.pinnedToSortie ? 'warn' : ''}`,
+                        onClick: () => this.togglePinnedSortieQuest(e),
+                      },
+                      e.pinnedToSortie ? '取消统筹标记' : e.category === 'exercise' ? '标到演习统筹' : '标到出击统筹'
+                    )
+                  : null,
+                h('button', { key: 'wk', className: 'kcsp-text-btn', onClick: () => openExternalUrl(wikiLink) }, '打开百科↗'),
+              ]),
+
+              // 达成条件 / 编成要求（高亮重点区域）
+              e.memo || (e.pre && e.pre.length > 0) || (e.scraps && e.scraps.length > 0)
+                ? h('div', { key: 'req', className: `kcsp-sync-pane-box req ${e.isLimitedTime ? 'limited' : ''}` }, [
+                    h('div', { key: 'lb', className: 'kcsp-sync-pane-label', style: { color: e.isLimitedTime ? '#ff9bce' : '#79c0ff' } }, '达成条件与编成 / 拆装要求'),
+                    e.pre && e.pre.length > 0
+                      ? h('div', { key: 'pre', style: { marginBottom: '4px', fontSize: '11.5px', color: '#e3b341' } }, `前置任务：${e.pre.join(' + ')}`)
+                      : null,
+                    (e.scraps || []).length > 0
+                      ? h('div', { key: 'sc', style: { display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '4px' } }, [
+                          ...e.scraps.map((s, si) =>
+                            h('span', { key: `s_${si}`, className: 'kcsp-tag', style: { color: '#79c0ff', fontSize: '11px' } }, `废弃：${formatScrapMini(s)}`)
+                          ),
+                          ...(e.resources || []).map((r, ri) =>
+                            h('span', { key: `r_${ri}`, className: 'kcsp-tag warn', style: { fontSize: '11px' } }, `准备：${r.label}×${r.amount}`)
+                          ),
+                          e.isConversion ? h('span', { key: 'cv', className: 'kcsp-tag warn', style: { fontSize: '11px' } }, '含旗舰装备/上交') : null,
+                        ])
+                      : null,
+                    e.memo ? h('div', { key: 'mm', style: { color: '#f0f6fc' } }, e.memo) : null,
+                  ])
+                : null,
+
+              // 任务奖励（多选奖励自动分行，清晰不挤）
+              rewardLines.length > 0
+                ? h('div', { key: 'rw', className: 'kcsp-sync-pane-box reward' }, [
+                    h('div', { key: 'lb', className: 'kcsp-sync-pane-label', style: { color: '#56d364' } }, '任务奖励'),
+                    ...rewardLines.map((ln, idx) =>
+                      h('div', { key: idx, style: { color: idx === 0 && !ln.startsWith('以下') ? '#c9d1d9' : '#e6edf3' } }, ln)
+                    ),
+                  ])
+                : null,
+
+              // 原文说明
+              e.desc
+                ? h('div', { key: 'ds', className: 'kcsp-sync-pane-box' }, [
+                    h('div', { key: 'lb', className: 'kcsp-sync-pane-label' }, '游戏任务说明'),
+                    h('div', { key: 'tx' }, e.desc),
+                  ])
+                : null,
+
               h(
                 'div',
-                { key: 'bd' },
-                sec.items.map((e) => renderSyncQuestRow(e, true))
+                { key: 'meta', style: { fontSize: '11px', color: '#6e7681', lineHeight: 1.5 } },
+                `${e.sectionTitle ? `分节：${e.sectionTitle} ｜ ` : ''}来源：${(e.sources || []).join(' + ') || '本地缓存'}`
               ),
             ]);
           };
 
           return h('div', { className: 'kcsp-body' }, [
-            h('div', { key: 'tb', className: 'kcsp-toolbar' }, [
+            // 单行紧凑工具栏（合并页签、筛选、搜索与同步按钮，最大化释放任务浏览高度）
+            h('div', { key: 'tb', className: 'kcsp-sync-toolbar' }, [
               h('div', { key: 'l', style: { display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' } }, [
                 subSeg,
                 ...[
-                  ['smart', `最新 & 限时 (${syncView.smartQuests.length})`],
-                  ['limited', `⏳ 仅看限时 (${syncView.limitedQuests.length})`],
-                  ['live', `游戏内未收录 (${syncView.uncatalogedLive.length})`],
-                  ['all', `全部库 (${syncView.allSyncedQuests.length})`],
+                  ['smart', `最新(${syncView.smartQuests.length})`],
+                  ['limited', `⏳限时(${syncView.limitedQuests.length})`],
+                  ['live', `未收录(${syncView.uncatalogedLive.length})`],
+                  ['all', `全库(${syncView.allSyncedQuests.length})`],
                 ].map(([k, lbl]) =>
                   h(
                     'button',
@@ -4155,12 +4200,12 @@
                   )
                 ),
               ]),
-              h('div', { key: 'r', style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, [
+              h('div', { key: 'r', style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' } }, [
                 h('input', {
                   key: 'inp',
                   className: 'kcsp-search',
-                  style: { width: '190px' },
-                  placeholder: '搜代号 / ID / 海域 / 名称...',
+                  style: { width: '132px', padding: '3px 8px', fontSize: '12px' },
+                  placeholder: '搜代号/海域/名...',
                   value: this.state.questSyncSearch || '',
                   onChange: (e) => this.setState({ questSyncSearch: e.target.value }),
                 }),
@@ -4168,70 +4213,56 @@
               ]),
             ]),
 
-            // 状态总览条
-            h('div', { key: 'st', className: 'kcsp-sync-strip' }, [
-              h('div', { key: 'l', style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
-                h('span', { key: 'tm' }, `上次同步：${syncedTimeTxt}`),
-                state.primarySourceLabel
-                  ? h('span', { key: 'ps', className: 'kcsp-tag ok', style: { fontSize: '10.5px', padding: '0 5px' } }, `主源：${state.primarySourceLabel}`)
-                  : null,
-                wikiSrc
-                  ? h(
-                      'span',
-                      {
-                        key: 'ws',
-                        className: `kcsp-tag ${wikiSrc.ok ? 'ok' : 'warn'}`,
-                        style: { fontSize: '10.5px', padding: '0 5px' },
-                        title: wikiSrc.ok
-                          ? `百科修订时间：${wikiSrc.revisionTimestamp || '未知'}，解析 ${wikiSrc.count} 条`
-                          : `拉取失败：${wikiSrc.error || 'unknown'}（纯离线浏览器受 CORS 限制，在 Poi 内可直连）`,
-                      },
-                      wikiSrc.ok ? `百科最新：✓ (${wikiSrc.count})` : '百科最新：未连通'
-                    )
-                  : null,
-                syncView.extraFactoryQuests.length > 0
-                  ? h('span', { key: 'ef', style: { color: '#79c0ff' } }, `已加入工厂 ${syncView.extraFactoryQuests.length} 条`)
-                  : null,
-              ]),
-              h('div', { key: 'r', style: { display: 'flex', alignItems: 'center', gap: '6px' } }, [
-                h('button', { key: 'wk', className: 'kcsp-text-btn', onClick: () => openExternalUrl(QuestSync.KCWIKI_LATEST_PAGE_URL) }, '百科最新任务↗'),
-                state.syncedAt
-                  ? h('button', { key: 'cl', className: 'kcsp-text-btn', onClick: () => this.clearSyncedQuestCache() }, '清空缓存')
-                  : null,
-              ]),
-            ]),
+            // 仅在异常警告或百科编辑占位时展示紧凑条，正常同步完成不额外占用顶部行
+            this.state.questSyncNotice && this.state.questSyncNoticeLevel === 'warn'
+              ? this.renderQuestSyncNoticeBanner()
+              : null,
 
-            this.renderQuestSyncNoticeBanner(),
-
-            // 百科正在编辑中占位提醒（如维护当天刚建好的空任务表）
             (syncView.editingSections || []).length > 0
               ? h('div', { key: 'ed', className: 'kcsp-sync-strip warn' }, [
                   h(
                     'span',
                     { key: 'm' },
-                    `百科正在编辑中：${syncView.editingSections.map((s) => `${s.title}（${s.pendingCount} 条占位待填）`).join('；')}。稍后再点「同步最新任务」即可拉取。`
+                    `百科编辑中：${syncView.editingSections.map((s) => `${s.title}(${s.pendingCount}占位)`).join('；')}，稍后再点同步即可。`
                   ),
                 ])
               : null,
 
-            // 列表主体（分组卡片 / 平铺列表）
-            h('div', { key: 'lw', className: 'kcsp-list-wrap kcsp-scroll' }, [
-              totalVisibleCount === 0
-                ? h('div', { key: 'empty', style: { padding: '24px 12px', textAlign: 'center', color: '#8b949e', fontSize: '12.5px', lineHeight: 1.7 } }, [
-                    !state.syncedAt && syncView.uncatalogedLive.length === 0
-                      ? '尚未同步在线任务库。点击右上角「同步最新任务」，将自动拉取 kcQuests（含前置）与舰娘百科「最新任务」（维护当日速报），不可达时自动降级至 kcanotify / KC3Kai。'
-                      : filterMode === 'live'
-                      ? '当前已翻阅/接取的游戏任务均已收录在内置库中。若刚更新新任务，请先在游戏任务栏翻到对应页。'
-                      : '当前筛选条件下暂无任务条目。',
-                  ])
-                : null,
-              ...(useGrouped
-                ? visibleSections.map(renderGroupCard)
-                : visibleFlat.map((e) => renderSyncQuestRow(e, false))),
-              truncated
-                ? h('div', { key: 'tr', style: { padding: '10px', textAlign: 'center', fontSize: '11.5px', color: '#8b949e' } }, `当前仅展示前 ${capLimit} 条，请在右上角搜索框输入关键词筛选全部 ${flatPool.length} 条。`)
-                : null,
-            ]),
+            // 左右双栏工作区：左紧凑分节任务链 + 右完整详情阅读面
+            totalVisibleCount === 0
+              ? h('div', { key: 'empty', className: 'kcsp-list-wrap kcsp-scroll', style: { padding: '24px 14px', textAlign: 'center', color: '#8b949e', fontSize: '12.5px', lineHeight: 1.7 } }, [
+                  !state.syncedAt && syncView.uncatalogedLive.length === 0
+                    ? '尚未同步在线任务库。点击右上角「同步最新任务」，将自动拉取 kcQuests 与舰娘百科「最新任务」。'
+                    : filterMode === 'live'
+                    ? '当前已翻阅/接取的游戏任务均已收录在内置库中。若刚更新新任务，请先在游戏任务栏翻到对应页。'
+                    : '当前筛选条件下暂无任务条目。',
+                ])
+              : h('div', { key: 'split', className: 'kcsp-sync-split' }, [
+                  h('div', { key: 'left', className: 'kcsp-sync-left kcsp-scroll' }, [
+                    ...(useGrouped
+                      ? visibleSections.map(renderGroupCard)
+                      : visibleFlat.map((e) => renderCompactRow(e, false))),
+                    truncated
+                      ? h('div', { key: 'tr', style: { padding: '6px', textAlign: 'center', fontSize: '11px', color: '#8b949e' } }, `仅展示前 ${capLimit} 条，输入关键词可搜全部 ${flatPool.length} 条`)
+                      : null,
+                    h('div', { key: 'ft', className: 'kcsp-sync-footer' }, [
+                      h(
+                        'span',
+                        { key: 'inf' },
+                        `同步 ${syncedTimeTxt}${state.primarySourceLabel ? ` · ${state.primarySourceLabel}` : ''}${wikiSrc && wikiSrc.ok ? ` · 百科✓(${wikiSrc.count})` : ''}${this.state.questSyncNotice && this.state.questSyncNoticeLevel !== 'warn' ? ` · ${this.state.questSyncNotice}` : ''}`
+                      ),
+                      h('div', { key: 'ops', style: { display: 'flex', gap: '6px' } }, [
+                        h('button', { key: 'wk', className: 'kcsp-text-btn', style: { fontSize: '11px', padding: '1px 5px' }, onClick: () => openExternalUrl(QuestSync.KCWIKI_LATEST_PAGE_URL) }, '百科最新↗'),
+                        state.syncedAt
+                          ? h('button', { key: 'cl', className: 'kcsp-text-btn', style: { fontSize: '11px', padding: '1px 5px' }, onClick: () => this.clearSyncedQuestCache() }, '清缓存')
+                          : null,
+                      ]),
+                    ]),
+                  ]),
+                  h('div', { key: 'right', className: 'kcsp-sync-right kcsp-scroll' }, [
+                    renderDetailPane(activeEntry),
+                  ]),
+                ]),
           ]);
         }
 
@@ -4260,7 +4291,7 @@
                 className: `kcsp-seg-btn ${subMode === 'periodic' ? 'active' : ''}`,
                 onClick: () => this.setState({ questSubTab: 'periodic' }),
               },
-              '周期任务'
+              '周期'
             ),
             h(
               'button',
@@ -4269,7 +4300,7 @@
                 className: `kcsp-seg-btn ${subMode === 'high_value' ? 'active' : ''}`,
                 onClick: () => this.setState({ questSubTab: 'high_value' }),
               },
-              `大奖雷达 (${hvRes.counts.ready})`
+              `大奖(${hvRes.counts.ready})`
             ),
             h(
               'button',
@@ -4278,7 +4309,7 @@
                 className: `kcsp-seg-btn ${subMode === 'eo' ? 'active' : ''}`,
                 onClick: () => this.setState({ questSubTab: 'eo' }),
               },
-              eoRes.remainingMedals > 0 ? `EO 海域 (剩${eoRes.remainingMedals}章)` : 'EO 海域 (已全清)'
+              eoRes.remainingMedals > 0 ? `EO(剩${eoRes.remainingMedals})` : 'EO(清)'
             ),
             h(
               'button',
@@ -4288,15 +4319,15 @@
                 onClick: () => this.setState({ questSubTab: 'sync' }),
               },
               syncView && (syncView.latestLimitedCount > 0 || syncView.badgeCount > 0)
-                ? `在线同步 (${[
-                    syncView.latestLimitedCount > 0 ? `⏳${syncView.latestLimitedCount}限时` : '',
-                    syncView.badgeCount > 0 ? `${syncView.badgeCount}未收录` : '',
+                ? `同步(${[
+                    syncView.latestLimitedCount > 0 ? `⏳${syncView.latestLimitedCount}` : '',
+                    syncView.badgeCount > 0 ? `${syncView.badgeCount}新` : '',
                   ]
                     .filter(Boolean)
                     .join('·')})`
                 : syncView && syncView.editingPending > 0
-                ? '在线同步 (编辑中)'
-                : '在线同步'
+                ? '同步(编辑中)'
+                : '同步'
             ),
           ]);
 

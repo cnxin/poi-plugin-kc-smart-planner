@@ -1333,8 +1333,8 @@
 .kcsp-sync-group {
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-left: 3px solid #6e7681;
-  border-radius: 8px;
-  margin-bottom: 10px;
+  border-radius: 7px;
+  margin-bottom: 7px;
   overflow: hidden;
   background: #101720;
 }
@@ -1351,15 +1351,15 @@
   border-left: 3px solid #d29922;
 }
 .kcsp-sync-group-head {
-  padding: 7px 12px;
+  padding: 4px 9px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   background: rgba(255, 255, 255, 0.025);
-  font-size: 12px;
+  font-size: 11.5px;
 }
 .kcsp-sync-group.limited .kcsp-sync-group-head {
   background: rgba(219, 97, 162, 0.11);
@@ -1370,26 +1370,140 @@
 .kcsp-sync-group.live .kcsp-sync-group-head {
   background: rgba(210, 153, 34, 0.09);
 }
+.kcsp-sync-toolbar {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  background: #121820;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kcsp-sync-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  overflow: hidden;
+}
+@media (max-width: 680px) {
+  .kcsp-sync-split {
+    grid-template-columns: 1fr;
+  }
+}
+.kcsp-sync-left {
+  padding: 8px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+.kcsp-sync-right {
+  padding: 10px 14px;
+  background: #11171f;
+  min-width: 0;
+}
 .kcsp-sync-row {
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  padding: 5px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
   transition: background 0.12s;
 }
 .kcsp-sync-row:last-child {
   border-bottom: none;
 }
 .kcsp-sync-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
 }
 .kcsp-sync-row.limited:hover {
-  background: rgba(219, 97, 162, 0.06);
+  background: rgba(219, 97, 162, 0.08);
+}
+.kcsp-sync-row.selected {
+  background: rgba(56, 139, 253, 0.16);
+}
+.kcsp-sync-row.limited.selected {
+  background: rgba(219, 97, 162, 0.18);
 }
 .kcsp-sync-row.done {
-  opacity: 0.55;
+  opacity: 0.52;
+}
+.kcsp-sync-row-flat {
+  padding: 6px 10px;
+  background: #141c26;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  transition: background 0.12s;
+}
+.kcsp-sync-row-flat.limited {
+  border-left-color: #f778ba;
+}
+.kcsp-sync-row-flat:hover {
+  background: #192432;
+}
+.kcsp-sync-row-flat.selected {
+  background: rgba(56, 139, 253, 0.18);
+}
+.kcsp-sync-row-flat.limited.selected {
+  background: rgba(219, 97, 162, 0.2);
+}
+.kcsp-sync-row-flat.done {
+  opacity: 0.52;
+}
+.kcsp-sync-pane-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kcsp-sync-pane-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #161f2b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c9d1d9;
+}
+.kcsp-sync-pane-box.req {
+  border-left: 3px solid #388bfd;
+  background: rgba(56, 139, 253, 0.07);
+}
+.kcsp-sync-pane-box.req.limited {
+  border-left-color: #f778ba;
+  background: rgba(219, 97, 162, 0.08);
+}
+.kcsp-sync-pane-box.reward {
+  border-left: 3px solid #3fb950;
+  background: rgba(63, 185, 80, 0.06);
+}
+.kcsp-sync-pane-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b949e;
+  margin-bottom: 3px;
+}
+.kcsp-sync-footer {
+  margin-top: 8px;
+  padding: 6px 4px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #7d8590;
 }
 .kcsp-batch-qrow.limited {
   border-left: 2px solid #f778ba;
